@@ -1,9 +1,12 @@
 # Go build output
 /facto
-*.exe
+/dist/
 *.test
 *.out
-/dist/
+
+# Test fixtures are never ignored, whatever they are called.
+!testdata/**
+!**/testdata/**
 
 # Editors and operating systems
 .DS_Store

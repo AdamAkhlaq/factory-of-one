@@ -4,21 +4,18 @@ This repo is built by its own rules. Every change follows the same flow, whoever
 
 ## The short version
 
-1. **Open an issue first.** Use the "Intent" form. Say what the problem is, what outcome you want and how to tell it is done.
-2. **One branch per issue,** named `<type>/<issue>-<short-name>`, for example `fix/12-version-flag`.
+1. **Open an issue first,** with the "Intent" form.
+2. **Work on one branch per issue.**
 3. **Run `make check` before you push.** CI runs the same command.
-4. **Open a pull request** with a [Conventional Commits](https://www.conventionalcommits.org/) title, such as `fix: print the version to standard output`. Fill in the template and link the issue with `Closes #n`.
+4. **Open a pull request** and fill in the template.
 5. **Update the docs and the changelog** in the same pull request as the change.
 
-Pull requests are squash merged, so the title becomes the commit message.
+## The rules
 
-## The rules in full
+The rules are in the [kickoff brief](docs/kickoff.md), and are not repeated here:
 
-The flow, the roles, the review rules and the risk rules are in section 3 of the [kickoff brief](docs/kickoff.md). The rules for every pull request are in section 5.
-
-## Pull requests from forks
-
-They are welcome. They never merge automatically and never run with secrets. A maintainer approves the CI run before it starts.
+- section 3 has the flow, the roles, the review rules, the risk rules and how merging works
+- section 5 has the rules for every pull request, including branch names and titles
 
 ## Security
 
