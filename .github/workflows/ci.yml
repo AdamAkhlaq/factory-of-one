@@ -1,0 +1,39 @@
+# The pull request check. It runs `make check` and nothing else, so CI, people
+# and agents all run the same command.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    # A cache saved on main can be read by every pull request.
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer commit on the same pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Depth 2 fetches the merge commit and its parents, which is how
+          # scripts/check finds the changed files.
+          fetch-depth: 2
+          persist-credentials: false
+      - id: go
+        run: echo "version=$(go env GOVERSION)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ steps.go.outputs.version }}-${{ hashFiles('go.mod', 'go.sum') }}
+      - run: make check
