@@ -31,6 +31,14 @@ make check
 
 This runs the format check, `go vet`, the tests and the build, and prints how long each step took.
 
+There is a docs-only fast path. When every changed file is under `docs/` or is a top-level `.md` file, and none is a Go file, the check skips format, vet and build. The tests always run.
+
+The check compares your work with `origin/main`. To compare with another commit, set `CHECK_BASE`:
+
+```sh
+CHECK_BASE=<commit> make check
+```
+
 ## Licence
 
 [MIT](LICENSE)
