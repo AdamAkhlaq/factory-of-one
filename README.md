@@ -39,6 +39,10 @@ The check compares your work with `origin/main`. To compare with another commit,
 CHECK_BASE=<commit> make check
 ```
 
+## Contributing and security
+
+See the [contributing guide](CONTRIBUTING.md). To report a vulnerability, follow the [security policy](SECURITY.md).
+
 ## Licence
 
 [MIT](LICENSE)
