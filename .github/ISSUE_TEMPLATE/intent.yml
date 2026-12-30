@@ -1,0 +1,59 @@
+name: Intent
+description: Ask for a change. Say what you want, not how to build it.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome wanted
+      description: What should be true when this is done?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: A numbered list. Each item is something a test or a reader can check.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this issue must not change.
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk guess
+      description: A first guess. The rules decide, and risk can be raised later but never lowered.
+      options:
+        - Low
+        - High
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: started
+    attributes:
+      label: How this issue started
+      options:
+        - A yap prompt
+        - A plain request
+        - The kickoff brief
+    validations:
+      required: true
+  - type: textarea
+    id: assumptions
+    attributes:
+      label: Assumptions
+      description: Anything assumed while writing this. For a yap prompt, paste its assumptions here.
+    validations:
+      required: false
