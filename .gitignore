@@ -1,0 +1,12 @@
+# Go build output
+/facto
+*.exe
+*.test
+*.out
+/dist/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+*.swp
