@@ -1,1 +1,44 @@
 # factory-of-one
+
+A software factory for solo developers. AI agents plan, build, test and review. The developer sets the intent and approves what is risky. Every agent, skill and model is measured.
+
+## Status
+
+Stage 0: the repo and its checks are being set up. Nothing is released.
+
+What exists today:
+
+- one command, `facto version`
+- one check command, `make check`, which CI runs on every pull request
+
+Everything else in the design is planned, not built. The design is in the [kickoff brief](docs/kickoff.md).
+
+## Try it
+
+You need Go 1.26 or newer.
+
+```sh
+go run ./cmd/facto version
+```
+
+This prints `facto dev`.
+
+## Check a change
+
+```sh
+make check
+```
+
+This runs the format check, `go vet`, the tests and the build, and prints how long each step took.
+
+There is a docs-only fast path. When every changed file is under `docs/` or is a top-level `.md` file, and none is a Go file, the check skips format, vet and build. The tests always run.
+
+The check compares your work with `origin/main`. To compare with another commit, set `CHECK_BASE`:
+
+```sh
+CHECK_BASE=<commit> make check
+```
+
+## Licence
+
+[MIT](LICENSE)

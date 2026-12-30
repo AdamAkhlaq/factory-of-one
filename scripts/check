@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# The check behind `make check`: format, vet, tests, build, in that order.
+# It stops at the first failure and prints how long each step took.
+#
+# When a change touches only docs, format, vet and build are skipped. The
+# tests still run, because a test may read a docs file. Set CHECK_BASE to a
+# commit to say what the change is measured against.
+
+set -uo pipefail
+
+# Run from the repo root, wherever the script was called from.
+cd "$(dirname "$0")/.." || exit 1
+
+# Use the Go that is installed. Never download another one in mid-check.
+export GOTOOLCHAIN=local
+
+timings=""
+started=""
+
+# now prints the time in seconds. Bash 5 gives fractions; older shells do not.
+now() {
+  if [[ -n "${EPOCHREALTIME:-}" ]]; then
+    printf '%s\n' "${EPOCHREALTIME/,/.}"
+  else
+    date +%s
+  fi
+}
+
+# elapsed prints the seconds between two times, to one decimal place.
+elapsed() {
+  awk -v from="$1" -v to="$2" 'BEGIN { printf "%.1f", to - from }'
+}
+
+finish() {
+  printf '\nStep timings (seconds):\n%s' "$timings"
+  printf '  %-8s %6s\n' total "$(elapsed "$started" "$(now)")"
+  exit "$1"
+}
+
+# run_step NAME COMMAND... runs one step, records its time and stops the
+# whole check if the step fails.
+run_step() {
+  local name=$1 from status=0
+  shift
+  from=$(now)
+  printf '==> %s\n' "$name"
+  "$@" || status=$?
+  timings+=$(printf '  %-8s %6s' "$name" "$(elapsed "$from" "$(now)")")$'\n'
+  if ((status != 0)); then
+    printf '\ncheck failed at step: %s\n' "$name"
+    finish "$status"
+  fi
+}
+
+# gofmt -l lists the files it would change. Any output means a failure.
+check_format() {
+  local unformatted
+  unformatted=$(gofmt -l .) || return 1
+  if [[ -n "$unformatted" ]]; then
+    printf 'These files need gofmt:\n%s\n' "$unformatted"
+    return 1
+  fi
+}
+
+# changed_files lists every file that differs from the base, one per line.
+# It fails when the base cannot be worked out.
+changed_files() {
+  local base
+  if [[ -n "${CHECK_BASE:-}" ]]; then
+    base=$CHECK_BASE
+  elif git rev-parse --quiet --verify refs/remotes/origin/main >/dev/null 2>&1; then
+    # On a developer machine: the point where this branch left main.
+    base=$(git merge-base refs/remotes/origin/main HEAD 2>/dev/null) || return 1
+  elif git rev-parse --quiet --verify 'HEAD^2' >/dev/null 2>&1 &&
+    [[ -n "$(git for-each-ref --points-at HEAD refs/remotes/pull/)" ]]; then
+    # GitHub Actions checks out a pull request as a merge commit, with a ref
+    # under refs/remotes/pull/ pointing at it. Its first parent is main, so
+    # the difference from it is the pull request.
+    base='HEAD^1'
+  else
+    return 1
+  fi
+  git rev-parse --quiet --verify "${base}^{commit}" >/dev/null 2>&1 || return 1
+  # --no-renames lists a moved file under both its old and its new path, so
+  # moving code into docs/ still counts as a code change.
+  git diff --name-only --no-renames "$base" -- || return 1
+  # New files that git does not track yet.
+  git ls-files --others --exclude-standard || return 1
+}
+
+# docs_only succeeds when there are changed files, every one of them is under
+# docs/ or is a top-level .md file, and none of them is a Go file.
+docs_only() {
+  local files file
+  files=$(changed_files) || return 1
+  [[ -n "$files" ]] || return 1
+  while IFS= read -r file; do
+    # ${file##*/} is the file name without its directories.
+    case "${file##*/}" in
+      *.go | go.mod | go.sum | go.work | go.work.sum) return 1 ;;
+    esac
+    case "$file" in
+      docs/*) ;;
+      */*) return 1 ;;
+      *.md) ;;
+      *) return 1 ;;
+    esac
+  done <<<"$files"
+}
+
+started=$(now)
+
+if docs_only; then
+  # A test may read a docs file, so the tests run on every change.
+  printf 'Docs-only change: skipping format, vet and build. The tests still run.\n'
+  run_step tests go test ./...
+  finish 0
+fi
+
+run_step format check_format
+run_step vet go vet ./...
+run_step tests go test ./...
+run_step build go build ./...
+finish 0
