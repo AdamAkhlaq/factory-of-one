@@ -1,5 +1,8 @@
 // Acceptance tests for issue #1, criteria 4 and 5: `make check` and the script
-// behind it, scripts/check.
+// behind it, scripts/check. Criterion 5 is tested as amended in the issue
+// comment of 2026-12-30 ("amendment to the acceptance criteria after review
+// round one"). The rules for finding the base commit are in
+// check_base_test.go.
 //
 // Each test builds a small throwaway git repository that holds a Go module,
 // copies the real Makefile and scripts/check into it, and runs the check
@@ -90,9 +93,20 @@ const (
 	buildMessage = "main is undeclared"
 )
 
-// skipSaid matches output that says the Go steps were skipped. The issue does
-// not fix the wording, so any form of the word "skip" counts.
+// skipSaid matches output that says steps were skipped. The issue does not
+// fix the wording, so any form of the word "skip" counts.
 var skipSaid = regexp.MustCompile(`(?i)skip`)
+
+// The check can take two paths. On the docs-only fast path it skips format,
+// vet and build, and still runs the tests. Otherwise it runs every step. Each
+// path is proved with its own fixture:
+//
+//   - fastFixture breaks format, vet and build, and its tests pass. The check
+//     can only pass on it by skipping all three broken steps.
+//   - fullFixture breaks vet alone. Vet is skipped on the fast path, so its
+//     message in the output proves that every step was due to run.
+func fastFixture() map[string]string { return fixture(format, vet, build) }
+func fullFixture() map[string]string { return fixture(vet) }
 
 // repo is a throwaway git repository for one test.
 type repo struct {
@@ -236,6 +250,34 @@ func (r *repo) testsRan() bool {
 	return err == nil
 }
 
+// wantFastPath fails the test unless the check took the docs-only fast path.
+// r must hold fastFixture. It takes the two results of r.check, so a test can
+// write r.wantFastPath(r.check()): Go passes both results straight on.
+func (r *repo) wantFastPath(out string, code int) {
+	r.t.Helper()
+	if code != 0 {
+		r.t.Errorf("exit code = %d, want 0 with format, vet and build skipped\n%s", code, out)
+	}
+	if !skipSaid.MatchString(out) {
+		r.t.Errorf("the output does not say that steps were skipped\n%s", out)
+	}
+	if !r.testsRan() {
+		r.t.Errorf("the tests step did not run, want it to run on a docs-only change\n%s", out)
+	}
+}
+
+// wantFullCheck fails the test unless the check ran every step. r must hold
+// fullFixture.
+func (r *repo) wantFullCheck(out string, code int) {
+	r.t.Helper()
+	if code == 0 {
+		r.t.Errorf("exit code = 0, so vet was skipped; want every step to run and vet to fail\n%s", out)
+	}
+	if !strings.Contains(out, vetMessage) {
+		r.t.Errorf("vet did not report its fault, want every step to run\n%s", out)
+	}
+}
+
 // goTestLine matches lines that `go test` prints itself, such as
 // "ok  example.com/fixture/internal/thing  0.002s". Those must not count as
 // timings printed by the check.
@@ -329,12 +371,13 @@ func TestCheckStopsAtFirstFailure(t *testing.T) {
 	}
 }
 
-// Criterion 5: when every changed file is under docs/ or is a top-level .md
-// file, the Go steps are skipped and the output says so. In every other case
-// they run.
+// Criterion 5, as amended. A change is docs-only when there is at least one
+// changed file, every changed file is under docs/ or is a top-level .md file,
+// and none of them is a Go file. A docs-only change skips format, vet and
+// build, says so, and still runs the tests. Any other change runs every step.
 //
-// The fixture has a format fault. So the check can only pass by skipping the
-// Go steps, and it fails quickly when it does not skip them.
+// Every case sets CHECK_BASE to the fixture's first commit. Changed files
+// that are left uncommitted are new to git or edited in the working tree.
 func TestCheckDocsOnlyFastPath(t *testing.T) {
 	t.Parallel()
 
@@ -345,28 +388,43 @@ func TestCheckDocsOnlyFastPath(t *testing.T) {
 
 	cases := []struct {
 		name        string
-		committed   files  // changes committed after the base commit
-		uncommitted files  // changes left in the working tree
-		base        string // CHECK_BASE; "" means the base commit
-		wantSkip    bool
+		committed   files // changes committed after the base commit
+		uncommitted files // changes left in the working tree
+		wantFast    bool
 	}{
-		{name: "a docs file, committed", committed: docsEdit, wantSkip: true},
-		{name: "a top-level .md file, not yet committed", uncommitted: files{"README.md": "# Fixture, edited\n"}, wantSkip: true},
-		{name: "any file type below docs/, and a new top-level .md", committed: files{"docs/img/diagram.svg": "<svg/>\n", "CHANGELOG.md": "# Changelog\n"}, wantSkip: true},
+		{name: "a docs file, committed", committed: docsEdit, wantFast: true},
+		{name: "a top-level .md file, not yet committed", uncommitted: files{"README.md": "# Fixture, edited\n"}, wantFast: true},
+		{name: "any file type below docs/, and a new top-level .md", committed: files{"docs/img/diagram.svg": "<svg/>\n", "CHANGELOG.md": "# Changelog\n"}, wantFast: true},
+		// Without this file the list of changes would be empty, and an empty
+		// list runs every step. So this proves that untracked files count.
+		{name: "a new docs file that git does not track yet", uncommitted: files{"docs/new.md": "New.\n"}, wantFast: true},
+		{name: "docs files whose names only look like Go files", committed: files{"docs/why-go.md": "Why Go.\n", "docs/go.mod.md": "About go.mod.\n"}, wantFast: true},
 
 		{name: "a Go file, committed", committed: goEdit},
 		{name: "docs committed, but a Go file edited in the working tree", committed: docsEdit, uncommitted: goEdit},
+		{name: "docs committed, but a new Go file that git does not track yet", committed: docsEdit, uncommitted: files{"internal/thing/extra.go": "package thing\n\n// Extra is new.\nfunc Extra() int { return 1 }\n"}},
 		{name: "a .md file below the top level", committed: files{"internal/thing/NOTES.md": "Notes.\n"}},
 		{name: "a top-level file that is not .md", committed: files{"go.mod": "module example.com/fixture\n\ngo 1.26\n\n// edited\n"}},
 		{name: "a directory whose name only starts with docs", committed: files{"docs2/guide.md": "A guide.\n"}},
 		{name: "a docs directory below the top level", committed: files{"internal/docs/guide.txt": "A guide.\n"}},
 		{name: "no changed files at all"},
-		{name: "CHECK_BASE is not a commit, so the list cannot be worked out", committed: docsEdit, base: "no-such-commit"},
+
+		// The amendment: a Go file is never a docs file, even under docs/.
+		{name: "a .go file under docs/", committed: files{"docs/examples/hello/hello.go": "package hello\n\n// Hello returns a greeting.\nfunc Hello() string { return \"hello\" }\n"}},
+		{name: "go.mod under docs/", committed: files{"docs/examples/go.mod": "module example.com/fixture/docs/examples\n\ngo 1.26\n"}},
+		{name: "go.sum under docs/", committed: files{"docs/examples/go.sum": "example.com/other v1.0.0 h1:AAAA\n"}},
+		{name: "go.work under docs/", committed: files{"docs/examples/go.work": "go 1.26\n"}},
+		{name: "go.work.sum under docs/", committed: files{"docs/examples/go.work.sum": "example.com/other v1.0.0 h1:AAAA\n"}},
+		{name: "a docs file and a Go file under docs/ together", committed: files{"docs/guide.md": "A better guide.\n", "docs/examples/hello/hello.go": "package hello\n\n// Hello returns a greeting.\nfunc Hello() string { return \"hello\" }\n"}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			r := newRepo(t, fixture(format))
+			fixtureFiles := fullFixture()
+			if tc.wantFast {
+				fixtureFiles = fastFixture()
+			}
+			r := newRepo(t, fixtureFiles)
 			for path, content := range tc.committed {
 				r.write(path, content)
 			}
@@ -376,28 +434,56 @@ func TestCheckDocsOnlyFastPath(t *testing.T) {
 			for path, content := range tc.uncommitted {
 				r.write(path, content)
 			}
-			base := r.base
-			if tc.base != "" {
-				base = tc.base
-			}
 
-			out, code := r.check("CHECK_BASE=" + base)
-			if !tc.wantSkip {
-				if code == 0 {
-					t.Errorf("exit code = 0, so the Go steps were skipped; want them to run and fail\n%s", out)
-				}
-				return
-			}
-			if code != 0 {
-				t.Errorf("exit code = %d, want 0 with the Go steps skipped\n%s", code, out)
-			}
-			if !skipSaid.MatchString(out) {
-				t.Errorf("the output does not say that the Go steps were skipped\n%s", out)
-			}
-			if r.testsRan() {
-				t.Errorf("the tests step ran, want it skipped")
+			out, code := r.check("CHECK_BASE=" + r.base)
+			if tc.wantFast {
+				r.wantFastPath(out, code)
+			} else {
+				r.wantFullCheck(out, code)
 			}
 		})
+	}
+}
+
+// guideTest is a test for the fixture that reads a docs file. It is the case
+// the amendment names as the reason to keep the tests on the fast path.
+const guideTest = `package thing
+
+import (
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestGuide(t *testing.T) {
+	t.Parallel()
+	guide, err := os.ReadFile("../../docs/guide.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(string(guide), "A guide.") {
+		t.Fatal("docs/guide.md no longer starts with: A guide.")
+	}
+}
+`
+
+// Criterion 5, as amended: the tests still run on a docs-only change, because
+// a test may read a docs file. Here one does, and a docs-only change breaks
+// it. The check must fail, although nothing but a docs file changed.
+func TestCheckDocsOnlyStillRunsTests(t *testing.T) {
+	t.Parallel()
+	healthy := fixture()
+	healthy["internal/thing/guide_test.go"] = guideTest
+	r := newRepo(t, healthy)
+	r.write("docs/guide.md", "A better guide.\n")
+	r.commit("docs change")
+
+	out, code := r.check("CHECK_BASE=" + r.base)
+	if code == 0 {
+		t.Errorf("exit code = 0, want the failing test to fail a docs-only check\n%s", out)
+	}
+	if !r.testsRan() {
+		t.Errorf("the tests step did not run\n%s", out)
 	}
 }
 
@@ -416,11 +502,8 @@ func TestMakeCheck(t *testing.T) {
 
 	t.Run("takes the docs-only fast path", func(t *testing.T) {
 		t.Parallel()
-		r := newRepo(t, fixture(format))
+		r := newRepo(t, fastFixture())
 		r.write("docs/guide.md", "A better guide.\n")
-		out, code := r.run([]string{"CHECK_BASE=" + r.base}, "make", "check")
-		if code != 0 || !skipSaid.MatchString(out) {
-			t.Errorf("exit code = %d, want 0 and a note that the Go steps were skipped\n%s", code, out)
-		}
+		r.wantFastPath(r.run([]string{"CHECK_BASE=" + r.base}, "make", "check"))
 	})
 }

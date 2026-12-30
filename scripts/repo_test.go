@@ -61,10 +61,21 @@ func TestLicence(t *testing.T) {
 // Criterion 8: the README says how to try it. A test can only check that the
 // one command that exists is named. Whether the README says what this is and
 // what state it is in is for a reviewer to judge.
+//
+// The amendment adds that the README mentions the docs-only fast path and
+// CHECK_BASE. The wording is not fixed, so "docs-only" or "fast path", in
+// any case and with a space or a hyphen, counts as a mention.
 func TestReadme(t *testing.T) {
 	t.Parallel()
-	if text := readRootFile(t, "README.md"); !strings.Contains(text, "facto version") {
+	text := readRootFile(t, "README.md")
+	if !strings.Contains(text, "facto version") {
 		t.Errorf("README.md does not show how to run `facto version`")
+	}
+	if !regexp.MustCompile(`(?i)docs[- ]only|fast[- ]path`).MatchString(text) {
+		t.Errorf("README.md does not mention the docs-only fast path")
+	}
+	if !strings.Contains(text, "CHECK_BASE") {
+		t.Errorf("README.md does not mention CHECK_BASE")
 	}
 }
 
