@@ -1,6 +1,6 @@
 # Decisions
 
-One short record for each big choice: what was decided, why, what it costs, and whether it is in force today. Open a record to see its state today. The decisions come from section 10 of the [kickoff brief](../kickoff.md).
+One short record for each big choice: what was decided, why, what it costs, and whether it is in force today. Open a record to see its state today. Most of the decisions come from section 10 of the [kickoff brief](../kickoff.md). [process.md](../process.md) lists how each later decision differs from the brief.
 
 Each record has the same parts: a summary, then Status, Context, Decision, Consequences and State today.
 
@@ -15,5 +15,18 @@ Each record has the same parts: a summary, then Status, Context, Decision, Conse
 | 7 | [Risk is scored by fixed rules](0007-risk-is-scored-by-fixed-rules.md) |
 | 8 | [Small commits, deploy when the whole ticket is done](0008-small-commits-deploy-when-the-ticket-is-done.md) |
 | 9 | [Projects pull factory updates through a pull request](0009-projects-pull-factory-updates-through-a-pr.md) |
+| 10 | [Logs and project config stay private, the engine is public](0010-logs-and-config-stay-private.md) |
+| 11 | [GitHub, Vercel and Claude Code first, each behind a small interface](0011-github-vercel-and-claude-code-first.md) |
+| 12 | [This repo is built by the factory's own rules, from the first pull request](0012-this-repo-is-built-by-its-own-rules.md) |
+| 13 | [One check command, run in two places](0013-one-check-command-run-in-two-places.md) |
+| 14 | [Pull request CI has a 30-second budget](0014-ci-has-a-30-second-budget.md) |
+| 15 | [Docs describe what exists, and planned work is labelled](0015-docs-describe-what-exists.md) |
+| 16 | [The build is measured in public, from the first pull request](0016-the-build-is-measured-in-public.md) |
+| 17 | [Releases are versioned, approved by the developer and cut by a workflow](0017-releases-are-versioned-and-approved.md) |
+| 18 | [The yap skill is included unchanged, and measured before it joins the factory](0018-the-yap-skill-is-included-unchanged.md) |
+| 19 | [Go, with the standard library first](0019-go-with-the-standard-library-first.md) |
+| 20 | [The MIT licence](0020-mit-licence.md) |
+| 21 | [Both size rules are removed](0021-size-rules-removed.md) |
+| 22 | [Only the repo owner's account can add to the spec](0022-only-the-owner-adds-to-the-spec.md) |
 
-Records for rows 10 to 18 of the brief, and for decisions made since, are still to come.
+Records 1 to 18 are the rows of the brief. Records 19 to 22 are decisions made since.
