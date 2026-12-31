@@ -1,6 +1,6 @@
 # Roadmap
 
-The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and its docs are in place, and the spikes, the build metrics, the two proposals and the stage report are still to do. No version has been released.
+The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and its docs are in place. The spikes are under way. The build metrics, the two proposals and the stage report are still to do. No version has been released.
 
 Each pull request that finishes a piece of a stage updates this page in the same pull request.
 
@@ -30,8 +30,8 @@ The pieces come from section 1 of the brief. The rule checks are an extra piece,
 | Checks that enforce the rules for every pull request | Done | [#11](https://github.com/AdamAkhlaq/factory-of-one/pull/11) |
 | Docs: architecture page | Done | [#14](https://github.com/AdamAkhlaq/factory-of-one/pull/14) |
 | Docs: decision records | Done | [#16](https://github.com/AdamAkhlaq/factory-of-one/pull/16), [#19](https://github.com/AdamAkhlaq/factory-of-one/pull/19) |
-| Docs: roadmap and docs index | Done | ROADMAP_PR |
-| Six spikes, one pull request each | Not started | See below |
+| Docs: roadmap and docs index | Done | [#23](https://github.com/AdamAkhlaq/factory-of-one/pull/23) |
+| Six spikes, one pull request each | In progress | See below |
 | Build metrics: `scripts/build-metrics`, the first data, the metrics page | Not started | |
 | Stage 0 report | Not started | |
 | Proposal: merging low-risk pull requests without the developer | Not started | Documents only |
@@ -43,7 +43,7 @@ Each spike is a small experiment with a written result. They come from section 1
 
 | # | Question | State |
 | --- | --- | --- |
-| 1 | Can a cloud session mark a commit as passed? | Not started |
+| 1 | Can a cloud session mark a commit as passed? | In progress |
 | 2 | Do subagents really run on the model and effort asked for? | Not started |
 | 3 | What usage data can we get? | Not started |
 | 4 | Can a separate session do the review? | Not started |
