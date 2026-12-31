@@ -15,6 +15,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/exec"
 	"path"
@@ -70,16 +71,9 @@ var (
 	todoPattern  = regexp.MustCompile(`\b` + todoWord + `\b`)
 	issuePattern = regexp.MustCompile(`#[0-9]+`)
 
-	// An inline Markdown link or image: [text](target) or ![text](target).
-	// The first group is the target. A title in quotes may follow it.
-	linkPattern = regexp.MustCompile(`!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)`)
-
 	// A target that starts with a scheme, such as https: or mailto:, points
 	// outside the repo and is not checked.
 	schemePattern = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9+.-]*:`)
-
-	// Inline code is text between backticks. Links inside it are examples.
-	inlineCodePattern = regexp.MustCompile("`[^`]*`")
 )
 
 // topLevel is the fixed list of names allowed at the top of the repo: what
@@ -214,9 +208,10 @@ func underTestdata(file string) bool {
 func checkText(rep *report, root, file string, data []byte) {
 	markdown := strings.EqualFold(path.Ext(file), ".md")
 
-	// fence holds the marker of the fenced code block we are inside, or ""
-	// when we are outside one.
-	fence := ""
+	// inFence is true while we are inside a fenced code block, and open
+	// describes the line that opened it.
+	inFence := false
+	var open fence
 
 	// A bufio.Scanner reads one line at a time. Its buffer is raised so a
 	// very long line does not stop it.
@@ -240,44 +235,165 @@ func checkText(rep *report, root, file string, data []byte) {
 
 		// From here on the file is Markdown, and only links are checked.
 		trimmed := strings.TrimSpace(line)
-		if fence != "" {
-			if strings.HasPrefix(trimmed, fence) {
-				fence = ""
+		if inFence {
+			if open.closedBy(trimmed) {
+				inFence = false
 			}
 			continue
 		}
-		if strings.HasPrefix(trimmed, "```") {
-			fence = "```"
-			continue
-		}
-		if strings.HasPrefix(trimmed, "~~~") {
-			fence = "~~~"
+		if f, ok := opensFence(trimmed); ok {
+			inFence, open = true, f
 			continue
 		}
 
-		prose := inlineCodePattern.ReplaceAllString(line, "")
-		for _, match := range linkPattern.FindAllStringSubmatch(prose, -1) {
-			target := match[1]
-			if broken, resolved := brokenLink(root, file, target); broken {
-				rep.fail(ruleLinks, where, fmt.Sprintf("link to %q, but %s does not exist", target, resolved))
+		for _, target := range linkTargets(stripInlineCode(line)) {
+			if reason := brokenLink(root, file, target); reason != "" {
+				rep.fail(ruleLinks, where, fmt.Sprintf("link to %q: %s", target, reason))
 			}
 		}
 	}
 }
 
-// brokenLink reports whether a link target points at a file in the repo that
-// does not exist. It also returns the path it looked for.
-func brokenLink(root, file, target string) (bool, string) {
-	if schemePattern.MatchString(target) || strings.HasPrefix(target, "#") {
-		return false, ""
+// fence describes the line that opens a fenced code block: the character it
+// is made of, a backtick or a tilde, and how many there are.
+type fence struct {
+	char   byte
+	length int
+}
+
+// opensFence reports whether a line opens a fenced code block. A fence is
+// three or more backticks or tildes at the start of the line. A backtick
+// fence may not have another backtick later on the line. That is what tells
+// it apart from inline code that happens to start a line.
+func opensFence(trimmed string) (fence, bool) {
+	if trimmed == "" || (trimmed[0] != '`' && trimmed[0] != '~') {
+		return fence{}, false
+	}
+	char := trimmed[0]
+	length := leadingRun(trimmed, char)
+	if length < 3 {
+		return fence{}, false
+	}
+	if char == '`' && strings.IndexByte(trimmed[length:], '`') >= 0 {
+		return fence{}, false
+	}
+	return fence{char: char, length: length}, true
+}
+
+// closedBy reports whether a line closes the fence: the same character, at
+// least as many of them, and nothing else on the line. So a block opened with
+// four backticks can hold a line of three.
+func (f fence) closedBy(trimmed string) bool {
+	length := leadingRun(trimmed, f.char)
+	return length >= f.length && strings.TrimSpace(trimmed[length:]) == ""
+}
+
+// leadingRun counts how many times char is repeated at the start of s.
+func leadingRun(s string, char byte) int {
+	n := 0
+	for n < len(s) && s[n] == char {
+		n++
+	}
+	return n
+}
+
+// stripInlineCode removes inline code from a line. Inline code starts with a
+// run of backticks and ends at the next run of the same length, so code
+// written with two backticks may hold a single one.
+func stripInlineCode(line string) string {
+	var out strings.Builder
+	for i := 0; i < len(line); {
+		if line[i] != '`' {
+			out.WriteByte(line[i])
+			i++
+			continue
+		}
+		run := leadingRun(line[i:], '`')
+		end := closingRun(line, i+run, run)
+		if end < 0 {
+			// No matching run, so these backticks are plain text.
+			out.WriteString(line[i : i+run])
+			i += run
+			continue
+		}
+		i = end
+	}
+	return out.String()
+}
+
+// closingRun looks, from position from, for a run of exactly length
+// backticks. It returns the position just after that run, or -1.
+func closingRun(line string, from, length int) int {
+	for i := from; i < len(line); {
+		if line[i] != '`' {
+			i++
+			continue
+		}
+		run := leadingRun(line[i:], '`')
+		if run == length {
+			return i + run
+		}
+		i += run
+	}
+	return -1
+}
+
+// linkTargets returns the target of every inline link and image on a line.
+// A target follows "](", as in [text](target) and ![alt](target). Looking
+// for that pair, and not for a whole link, also finds the outer target when
+// one link is wrapped around an image, and when the text holds brackets.
+func linkTargets(line string) []string {
+	var targets []string
+	for i := 0; ; {
+		at := strings.Index(line[i:], "](")
+		if at < 0 {
+			return targets
+		}
+		i += at + len("](")
+		rest := strings.TrimLeft(line[i:], " \t")
+
+		var target string
+		if strings.HasPrefix(rest, "<") {
+			// A target in angle brackets may hold spaces: [t](<my file.md>).
+			end := strings.IndexByte(rest, '>')
+			if end < 0 {
+				continue
+			}
+			target = rest[1:end]
+		} else {
+			// Otherwise the target ends at the first space or bracket. A
+			// title in quotes may follow the space, and is not part of it.
+			end := strings.IndexAny(rest, " \t)")
+			if end < 0 {
+				end = len(rest)
+			}
+			target = rest[:end]
+		}
+		if target != "" {
+			targets = append(targets, target)
+		}
+	}
+}
+
+// brokenLink says what is wrong with a link target, or returns "" when the
+// target is fine or is not a file in the repo at all.
+func brokenLink(root, file, target string) string {
+	// A scheme (https:, mailto:), a bare anchor or a "//host" address points
+	// somewhere other than a file in the repo.
+	if schemePattern.MatchString(target) || strings.HasPrefix(target, "#") || strings.HasPrefix(target, "//") {
+		return ""
 	}
 
 	// Drop "#anchor" and "?query". Only the file is checked.
 	if i := strings.IndexAny(target, "#?"); i >= 0 {
 		target = target[:i]
 	}
+	// A link may write a space as %20. Turn such codes back into characters.
+	if decoded, err := url.PathUnescape(target); err == nil {
+		target = decoded
+	}
 	if target == "" {
-		return false, ""
+		return ""
 	}
 
 	var resolved string
@@ -287,11 +403,14 @@ func brokenLink(root, file, target string) (bool, string) {
 	} else {
 		resolved = path.Join(path.Dir(file), target)
 	}
+	if resolved == ".." || strings.HasPrefix(resolved, "../") {
+		return "it points outside the repo"
+	}
 
 	if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(resolved))); err != nil {
-		return true, resolved
+		return resolved + " does not exist"
 	}
-	return false, resolved
+	return ""
 }
 
 // checkPullRequest applies the rules about the pull request itself.
@@ -308,8 +427,12 @@ func checkPullRequest(rep *report, root string) {
 		rep.fail(ruleTitle, "", fmt.Sprintf("%q does not follow Conventional Commits: <type>: <summary>, with a type from %s", title, strings.ReplaceAll(types, "|", ", ")))
 	}
 
+	// In a pull request the branch is a fact from GitHub. Without one, it is
+	// the branch that is checked out. Only then is main skipped: a pull
+	// request from a fork's own main branch still has to follow the rule.
 	branch := os.Getenv("PR_BRANCH")
-	if branch == "" {
+	fromGit := branch == ""
+	if fromGit {
 		branch = currentBranch(root)
 	}
 	switch {
@@ -317,7 +440,7 @@ func checkPullRequest(rep *report, root string) {
 		rep.skip(ruleBranch, "Dependabot names its own branches")
 	case branch == "":
 		rep.skip(ruleBranch, "no branch is known here")
-	case branch == "main":
+	case fromGit && branch == "main":
 		rep.skip(ruleBranch, "this is main")
 	case !branchPattern.MatchString(branch):
 		rep.fail(ruleBranch, "", fmt.Sprintf("%q is not named <type>/<issue>-<short-name>", branch))

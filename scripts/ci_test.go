@@ -216,10 +216,12 @@ func TestWorkflowTriggers(t *testing.T) {
 		"push":         {"branches"},
 	}
 	for _, event := range []string{"pull_request", "push"} {
-		block := on.under(event)
-		if len(block) == 0 {
+		if !slices.Contains(events, event) {
 			continue // the event is missing, which is reported above
 		}
+		// An event with nothing under it has no branch filter, so it would
+		// start the check on every branch. The checks below refuse that.
+		block := on.under(event)
 		keys := block.keys()
 		slices.Sort(keys)
 		if !slices.Equal(keys, allowed[event]) {

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# The check behind `make check`: format, vet, tests, build, in that order.
-# It stops at the first failure and prints how long each step took.
+# The check behind `make check`: rules, format, vet, tests, build, in that
+# order. It stops at the first failure and prints how long each step took.
+# The rules step runs scripts/repocheck.
 #
 # When a change touches only docs, format, vet and build are skipped. The
-# tests still run, because a test may read a docs file. Set CHECK_BASE to a
+# rules and the tests still run, because both read docs files. Set CHECK_BASE to a
 # commit to say what the change is measured against.
 
 set -uo pipefail
