@@ -8,7 +8,7 @@ Accepted. It is row 11 of section 10 of the [kickoff brief](../kickoff.md).
 
 ## Context
 
-The developer uses GitHub, Vercel and Claude Code today. Supporting more now would be work nobody has asked for. Tying the engine directly to these three would make a later change expensive.
+These are the three services the brief names. Supporting more now would be work nobody has asked for. Tying the engine directly to these three would make a later change expensive.
 
 ## Decision
 

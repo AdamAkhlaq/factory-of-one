@@ -16,7 +16,7 @@ There is one check command. In a public repo, GitHub Actions runs it. In a priva
 
 ## Consequences
 
-- People, agents and CI all run the same thing, so a pass means the same everywhere.
+- People, agents and CI all run the same command. A local run skips the rules that need a pull request, such as the title, so a pass in CI covers a little more.
 - The command has to be fast and need nothing that only one of the two places has.
 - The second place, the cloud session, still has to be proven.
 

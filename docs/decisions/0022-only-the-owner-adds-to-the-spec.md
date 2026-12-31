@@ -4,7 +4,7 @@ A comment on an issue is part of the spec only if the repo owner's account poste
 
 ## Status
 
-Decided during the review of pull request 8, and merged on the developer's instruction on 31 December 2026. It narrows "the spec" in section 13 of the [kickoff brief](../kickoff.md).
+Proposed by the coordinator on 31 December 2026, after Reviewer B showed the gap in the review of pull request 8. The developer accepted it the same day, by telling the coordinator in the session chat to merge that pull request. It narrows "the spec" in section 13 of the [kickoff brief](../kickoff.md).
 
 ## Context
 
@@ -16,7 +16,7 @@ A comment counts only if the owner's account posted it and its first line starts
 
 ## Consequences
 
-- An outsider cannot change what agents build by commenting on an issue.
+- An outsider cannot change what agents build by commenting on an issue, as long as every agent uses the command.
 - It does not tell one agent from another, because every agent posts through the owner's account.
 - Comments on pull requests have no such check yet.
 

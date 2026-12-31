@@ -22,4 +22,4 @@ Copy the skill unchanged. Record for every issue whether it started with `yap`, 
 
 ## State today
 
-**In force, with no data yet.** The copy is in `.claude/skills/yap/SKILL.md`, and a test compares it with a checksum in [process.md](../process.md). Every run record says how its issue started. Every issue so far has started from the brief, so there is nothing to compare.
+**In force, with no data yet.** The copy is in `.claude/skills/yap/SKILL.md`, and a test compares it with a checksum in [process.md](../process.md). Every run record says how its issue started. Every issue built so far has started from the brief, so there is nothing to compare.

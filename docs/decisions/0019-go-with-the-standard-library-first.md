@@ -8,7 +8,7 @@ Accepted by the developer on 30 December 2026. It settles open question 1 in sec
 
 ## Context
 
-The brief suggested Go and left it as an open question. Its reasons were that Go builds to a single file and is already in the cloud image. The developer is still learning Go.
+The brief suggested Go and left it as an open question. Its reasons were that Go builds to a single file and is already in the cloud image. The developer is still learning Go. The brief also says "standard library first", and gives no reason for it.
 
 ## Decision
 
@@ -22,4 +22,4 @@ Go is the language for `facto` and for the repo's own helpers, including `script
 
 ## State today
 
-**In force.** The module has no dependencies, so there is no `go.sum`. Adding or changing a dependency is a high-risk change under the risk rules.
+**In force, with one exception.** `scripts/check`, which `make check` runs, is a Bash script. The module has no dependencies, so there is no `go.sum`. Adding or changing a dependency is a high-risk change under the risk rules.

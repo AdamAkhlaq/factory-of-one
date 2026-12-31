@@ -8,7 +8,7 @@ Decided by the developer on 30 and 31 December 2026. It changes sections 3, 5 an
 
 ## Context
 
-The brief had two rules about size: "under 400 changed lines, or split it", and "more than 400 lines" as a reason for high risk. The first pull request passed 400 lines on its acceptance tests alone, before any code was written. The developer said the rule was already causing problems.
+The brief had two rules about size: "under 400 changed lines, or split it", and "more than 400 lines" as a reason for high risk. The first pull request passed 400 lines on its acceptance tests alone, before any code was written. The developer said in the session chat that the rule was already causing problems.
 
 ## Decision
 

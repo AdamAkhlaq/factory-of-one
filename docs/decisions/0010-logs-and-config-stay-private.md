@@ -18,7 +18,7 @@ The public repo holds the engine, the agent and skill files and the sample tests
 
 - Nothing private can reach the public repo by default.
 - The factory cannot learn from a private project's runs unless someone carries a finding across by hand.
-- This repo is the one exception by choice, because it is public anyway.
+- This repo is the one exception, by the developer's choice. [Decision 16](0016-the-build-is-measured-in-public.md) gives the reason.
 
 ## State today
 
