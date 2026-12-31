@@ -18,6 +18,7 @@ What changed in each version. The format follows [Keep a Changelog](https://keep
 - The `yap` skill, copied unchanged, with a test that fails if the copy is edited.
 - Checks in `make check` for the rules that every pull request must follow: the title, the branch name, the issue link, relative links, to-do notes without an issue, binaries, top-level files and session links.
 - `docs/architecture.md`: how the system works, in seven diagrams that mark what is built and what is planned.
+- `docs/spikes/`: the write-up for spike 1, on whether a cloud session can mark a commit as passed.
 - `docs/decisions/`: records for the first nine decisions in the brief, each with its state today.
 
 ### Removed
