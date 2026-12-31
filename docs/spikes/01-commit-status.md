@@ -19,14 +19,11 @@ gh api -X POST repos/AdamAkhlaq/factory-of-one/statuses/bca4c02ac89b48b7e7dcf7e1
   -f state=success -f context=facto/checks
 ```
 
-```json
-{
-  "message": "Write access to this GitHub API path is not permitted through this proxy.",
-  "documentation_url": "https://docs.anthropic.com/en/docs/claude-code/github-actions"
-}
+```text
+{"message":"Write access to this GitHub API path is not permitted through this proxy.","documentation_url":"https://docs.anthropic.com/en/docs/claude-code/github-actions"}gh: Write access to this GitHub API path is not permitted through this proxy. (HTTP 403)
 ```
 
-The refusal comes from the session's proxy, not from GitHub. Reading the commit back shows that nothing was posted:
+The answer is HTTP 403, and its message says the refusal comes from the session's proxy, not from GitHub. Reading the commit back shows that nothing was posted:
 
 ```sh
 gh api repos/AdamAkhlaq/factory-of-one/commits/bca4c02ac89b48b7e7dcf7e1bc0fecb0cac00c09/status \
@@ -41,7 +38,7 @@ The limit was left alone. Nobody tried another route to post the status.
 
 ### 2. Who GitHub shows as the author
 
-Each line below is the result of one read through the REST API.
+No status exists, so GitHub shows no author for one. The rest was read back through the REST API.
 
 | What the session did | Who GitHub shows | Marked as done through the Claude app? |
 | --- | --- | --- |
@@ -51,19 +48,67 @@ Each line below is the result of one read through the REST API.
 | Added a label | `AdamAkhlaq` | Yes |
 | Merged a pull request | `AdamAkhlaq` | **No** |
 | Pushed a commit to a branch | the GitHub user `claude`, from the commit's author address. GitHub shows the commit as verified | Does not apply |
-| The squash commit that a merge creates | `AdamAkhlaq` as author, GitHub as committer, verified | Does not apply |
+| The squash commit that a merge creates | `AdamAkhlaq` as author, GitHub's own account `web-flow` as committer, verified | Does not apply |
 
-The mark is the field `performed_via_github_app`, which holds the app `claude`. The commands:
+The mark is the field `performed_via_github_app`, which holds the app `claude`.
+
+Each command is followed by what it printed. Issue 21 is this spike's issue, and its first comment is the coordinator's plan. Pull request 5 is one that [process.md](../process.md) records as merged by the coordinator. The label on pull request 16 was added from this session.
+
+An issue, then a comment:
 
 ```sh
 gh api repos/AdamAkhlaq/factory-of-one/issues/21 --jq '{author: .user.login, app: .performed_via_github_app.slug}'
 gh api repos/AdamAkhlaq/factory-of-one/issues/21/comments --jq '.[0] | {author: .user.login, association: .author_association, app: .performed_via_github_app.slug}'
-gh api repos/AdamAkhlaq/factory-of-one/issues/16/timeline --jq '.[] | select(.event == "merged" or .event == "labeled") | {event, actor: .actor.login, app: .performed_via_github_app.slug}'
-gh api repos/AdamAkhlaq/factory-of-one/commits/bca4c02ac89b48b7e7dcf7e1bc0fecb0cac00c09 --jq '{author: .author.login, verified: .commit.verification.verified}'
-gh api repos/AdamAkhlaq/factory-of-one/commits/69568ab --jq '{author: .author.login, committer: .committer.login, verified: .commit.verification.verified}'
 ```
 
-The check that CI posts is different. It is a check run from the app `github-actions`, with the app id 15368. The ruleset requires exactly that source.
+```text
+{"app":"claude","author":"AdamAkhlaq"}
+{"app":"claude","association":"OWNER","author":"AdamAkhlaq"}
+```
+
+A pull request, then its merge:
+
+```sh
+gh api repos/AdamAkhlaq/factory-of-one/issues/5 --jq '{author: .user.login, app: .performed_via_github_app.slug}'
+gh api repos/AdamAkhlaq/factory-of-one/issues/5/timeline --jq '.[] | select(.event == "merged") | {event, actor: .actor.login, app: .performed_via_github_app.slug}'
+```
+
+```text
+{"app":"claude","author":"AdamAkhlaq"}
+{"actor":"AdamAkhlaq","app":null,"event":"merged"}
+```
+
+A label:
+
+```sh
+gh api repos/AdamAkhlaq/factory-of-one/issues/16/timeline --jq '.[] | select(.event == "labeled") | {event, actor: .actor.login, app: .performed_via_github_app.slug}'
+```
+
+```text
+{"actor":"AdamAkhlaq","app":"claude","event":"labeled"}
+```
+
+A commit pushed to a branch, then the squash commit of pull request 5:
+
+```sh
+gh api repos/AdamAkhlaq/factory-of-one/commits/bca4c02ac89b48b7e7dcf7e1bc0fecb0cac00c09 --jq '{author: .author.login, verified: .commit.verification.verified}'
+gh api repos/AdamAkhlaq/factory-of-one/commits/1a3ad8b --jq '{author: .author.login, committer: .committer.login, verified: .commit.verification.verified}'
+```
+
+```text
+{"author":"claude","verified":true}
+{"author":"AdamAkhlaq","committer":"web-flow","verified":true}
+```
+
+The check that CI posts is different. It is a check run from the app `github-actions`, and the ruleset requires exactly that source:
+
+```sh
+gh api repos/AdamAkhlaq/factory-of-one/commits/1a3ad8b/check-runs --jq '.check_runs[] | select(.name == "check") | {name, app: .app.slug, app_id: .app.id}'
+```
+
+```text
+{"app":"github-actions","app_id":15368,"name":"check"}
+```
 
 ## What it means
 
@@ -85,6 +130,6 @@ The principle is that a change is checked by something other than its builder, a
 
 ## Not tested
 
-- Whether a status named `check` could satisfy the ruleset. It could not be posted, and the ruleset pins the source to GitHub Actions.
+- Whether a status named `check` could satisfy the ruleset. None was posted or tried. The ruleset pins the source to GitHub Actions, and the question passes to spike 6.
 - Whether a session started another way, such as by a scheduled task, has the same limit.
 - Whether the limit can be changed in a setting. The page the refusal links to was not read, because the session could not reach it.
