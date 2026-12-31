@@ -13,6 +13,8 @@ What exists today:
 
 Everything else in the design is planned, not built. [docs/architecture.md](docs/architecture.md) shows how the system fits together, with diagrams that mark what exists and what is planned. The original design is in the [kickoff brief](docs/kickoff.md).
 
+[docs/README.md](docs/README.md) is the index of all the docs, and [docs/roadmap.md](docs/roadmap.md) says what is done and what is next.
+
 ## Try it
 
 You need Go 1.26 or newer.
