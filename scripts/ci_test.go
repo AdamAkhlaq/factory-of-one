@@ -170,9 +170,37 @@ func (y yamlLines) all(name string) []string {
 	return values
 }
 
+// list returns the items of the list under the key called name, at the top
+// level of y. YAML has two ways to write a list, and both are read: on one
+// line, as "types: [opened, edited]", or as one "- opened" line for each item.
+func (y yamlLines) list(name string) []string {
+	value, ok := y.get(name)
+	if !ok {
+		return nil
+	}
+	var items []string
+	if value == "" {
+		for _, line := range y.child(name) {
+			items = append(items, strings.Trim(strings.TrimLeft(line, " -"), `"'`))
+		}
+		return items
+	}
+	value = strings.TrimSuffix(strings.TrimPrefix(value, "["), "]")
+	for _, item := range strings.Split(value, ",") {
+		items = append(items, strings.Trim(strings.TrimSpace(item), `"'`))
+	}
+	return items
+}
+
 // It runs on pull requests to main and on pushes to main, and on nothing
 // else. Section 6 of the brief also rules out path filters, because a
 // required check that never reports blocks the merge.
+//
+// Issue #10, criterion 11: a pull request also starts the check when its
+// title or description is edited, so a title cannot be made wrong after the
+// check passed. GitHub calls that activity "edited". By default a pull
+// request starts a workflow when it is opened, pushed to ("synchronize") or
+// reopened. Adding "edited" means listing all four under "types".
 func TestWorkflowTriggers(t *testing.T) {
 	t.Parallel()
 	on := loadWorkflow(t).under("on")
@@ -182,15 +210,30 @@ func TestWorkflowTriggers(t *testing.T) {
 	if !slices.Equal(events, []string{"pull_request", "push"}) {
 		t.Errorf("events = %v, want pull_request and push only", events)
 	}
-	// Each event may hold one thing only: the branch filter for main, written
-	// as "branches: [main]" or as a "- main" line. That also rules out paths.
-	onlyMain := regexp.MustCompile(`^\s*branches:\s*(\[\s*main\s*\]|-\s*main)\s*$`)
+	// Each event may hold only what is listed here. That rules out paths.
+	allowed := map[string][]string{
+		"pull_request": {"branches", "types"},
+		"push":         {"branches"},
+	}
 	for _, event := range []string{"pull_request", "push"} {
-		block := strings.Join(on.under(event), " ")
-		block = strings.NewReplacer(`"`, "", `'`, "").Replace(block)
-		if !onlyMain.MatchString(block) {
-			t.Errorf("%s is set to %q, want only branches: [main]", event, block)
+		block := on.under(event)
+		if len(block) == 0 {
+			continue // the event is missing, which is reported above
 		}
+		keys := block.keys()
+		slices.Sort(keys)
+		if !slices.Equal(keys, allowed[event]) {
+			t.Errorf("%s holds %v, want only %v", event, keys, allowed[event])
+		}
+		if got := block.list("branches"); !slices.Equal(got, []string{"main"}) {
+			t.Errorf("%s branches = %v, want only main", event, got)
+		}
+	}
+
+	types := on.under("pull_request").list("types")
+	slices.Sort(types)
+	if want := []string{"edited", "opened", "reopened", "synchronize"}; !slices.Equal(types, want) {
+		t.Errorf("pull_request types = %v, want exactly %v, in any order", types, want)
 	}
 }
 

@@ -8,6 +8,11 @@
 // copies the real Makefile and scripts/check into it, and runs the check
 // there. Nothing touches this repository, the network or the clock.
 //
+// Since issue #10 the check starts with a rules step, which runs the program
+// in scripts/repocheck. The throwaway repositories get a stand-in for that
+// program which always passes, so these tests still see only the steps they
+// are about. The rules step has its own tests in check_rules_test.go.
+//
 // This directory has no ordinary Go files, only tests. Go allows that:
 // `go test ./...` runs them, and `go build ./...` skips the directory.
 package scripts_test
@@ -108,6 +113,28 @@ var skipSaid = regexp.MustCompile(`(?i)skip`)
 func fastFixture() map[string]string { return fixture(format, vet, build) }
 func fullFixture() map[string]string { return fixture(vet) }
 
+// rulesDir is where scripts/check finds the program behind its rules step,
+// and rulesMain is the one file of the stand-ins that the tests put there.
+const (
+	rulesDir  = "scripts/repocheck/"
+	rulesMain = rulesDir + "main.go"
+)
+
+// passingRules is a stand-in for that program. It judges nothing and always
+// passes. The fixture's cmd/facto/main.go stands in for real code the same
+// way.
+const passingRules = "package main\n\nfunc main() {}\n"
+
+// hasRulesProgram reports whether a fixture brings its own rules program.
+func hasRulesProgram(files map[string]string) bool {
+	for path := range files {
+		if strings.HasPrefix(path, rulesDir) {
+			return true
+		}
+	}
+	return false
+}
+
 // repo is a throwaway git repository for one test.
 type repo struct {
 	t    *testing.T
@@ -144,7 +171,8 @@ func repoRoot(t *testing.T) string {
 }
 
 // newRepo creates a git repository with the given files, plus the real
-// Makefile and scripts/check, all in one commit on main.
+// Makefile and scripts/check, all in one commit on main. If the files hold
+// no rules program, the repository gets the stand-in that always passes.
 func newRepo(t *testing.T, files map[string]string) *repo {
 	t.Helper()
 	r := &repo{t: t, dir: t.TempDir()}
@@ -165,6 +193,9 @@ func newRepo(t *testing.T, files map[string]string) *repo {
 	}
 	for path, content := range files {
 		r.write(path, content)
+	}
+	if !hasRulesProgram(files) {
+		r.write(rulesMain, passingRules)
 	}
 	for _, name := range []string{"Makefile", "scripts/check"} {
 		src := filepath.Join(repoRoot(t), name)
