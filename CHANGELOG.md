@@ -17,6 +17,7 @@ What changed in each version. The format follows [Keep a Changelog](https://keep
 - The process this repo is built by: `CLAUDE.md`, agent definitions for the test writer, the builder and both reviewers, and `docs/process.md`.
 - The `yap` skill, copied unchanged, with a test that fails if the copy is edited.
 - Checks in `make check` for the rules that every pull request must follow: the title, the branch name, the issue link, relative links, to-do notes without an issue, binaries, top-level files and session links.
+- `docs/decisions/`: records for the first nine decisions in the brief, each with its state today.
 
 ### Removed
 
