@@ -2,7 +2,7 @@
 
 factory-of-one is a software factory for one developer. Agents plan, build, test and review each change, scripts decide whether the change may move forward, and every run is measured. This page shows how the parts fit together, in seven diagrams.
 
-Most of the system is **planned, not built**. Today the repo holds the `facto version` command, the checks behind `make check`, and the process that agents follow by hand. Each diagram marks what is planned with a dashed outline or the word "planned". The rules themselves live in [process.md](process.md), and this page links to them and does not repeat them.
+Most of the system is **planned, not built**. Today the repo holds the `facto version` command, the checks behind `make check`, and the process that agents follow by hand. Each diagram marks what is planned with a dashed outline or the word "planned". The rules themselves live in [process.md](process.md). This page links to them.
 
 ## The idea
 
@@ -28,12 +28,12 @@ flowchart LR
     facto[facto command:<br/>only 'version' is built]:::planned
     vercel[Vercel: previews and live app<br/>planned]:::planned
 
-    dev -->|intent, approvals, merges| gh
+    dev -->|merges| gh
     sessions -->|issues, plans, branches,<br/>pull requests, reviews| gh
     gh -->|issue text, check results| sessions
     sessions -.->|will run| facto
     facto -.->|will deploy and roll back| vercel
-    dev -->|talks to the coordinator| sessions
+    dev -->|intent and approvals,<br/>in the session chat| sessions
 
     classDef planned stroke-dasharray: 5 5
 ```
@@ -84,7 +84,6 @@ flowchart TD
     gate -.-> checks
     report -.-> log
     risk -.-> config
-    templates -.->|copied from| agents
 
     classDef planned stroke-dasharray: 5 5
 ```
@@ -102,7 +101,7 @@ The planned commands, and the stage that builds each one:
 | `facto update` | Open an update pull request in a project | 4 |
 | `facto replay` | Rerun past tickets with a different setup | 4 |
 
-The design rule behind the split: **scripts control the process, and agents do the thinking.** An agent must not be able to skip a gate, so the gates are code.
+The design rule behind the split: **scripts control the process, and agents do the thinking.** An agent must not be able to skip a gate, so the gates will be code. Today only the checks are code. The gates are still run by hand.
 
 ## 3. Ticket lifecycle
 
@@ -113,9 +112,9 @@ In this repo the states up to "Merged" are real, and the coordinator moves the w
 ```mermaid
 stateDiagram-v2
     [*] --> Intent
-    Intent --> Planned: issue written, plan posted
-    Planned --> WaitingForPlanApproval: high risk
-    Planned --> TestsFirst: low risk
+    Intent --> PlanPosted: issue written, plan posted
+    PlanPosted --> WaitingForPlanApproval: high risk
+    PlanPosted --> TestsFirst: low risk
     WaitingForPlanApproval --> TestsFirst: developer approves (gate 1)
     WaitingForPlanApproval --> Intent: developer asks for changes
     TestsFirst --> Building: acceptance tests written
@@ -125,6 +124,7 @@ stateDiagram-v2
     InReview --> Building: blockers in round one
     InReview --> Rescored: no open blockers
     InReview --> NeedsHuman: blockers open after round two
+    InReview --> NeedsHuman: late security or data-loss finding
     Building --> NeedsHuman: two failed build attempts
     Rescored --> WaitingForMerge: gate 2
     WaitingForMerge --> Merged: developer merges
@@ -212,13 +212,12 @@ flowchart TD
     raised -->|no| low
 
     high[/High risk:<br/>plan needs approval at gate 1,<br/>developer merges at gate 2/]
-    low[/Low risk:<br/>no gate 1/]
+    low[/Low risk:<br/>no gate 1, and today<br/>the developer still merges/]
 ```
 
-Three points about how the rules are used:
+Two points about how the rules are used:
 
 - **Risk is scored twice:** on the plan before building, and again on the real change before merging.
-- **Agents may raise a risk level, never lower it.**
 - **Size is not a rule.** Both size rules in the brief were removed, as [process.md](process.md#differences-from-the-brief) records.
 
 ## 6. This repo's pipeline
@@ -236,8 +235,9 @@ flowchart TD
         vet[vet]
         tests[tests]
         build[build]
-        rules --> format --> vet --> tests --> build
-        rules -->|docs-only change:<br/>skip format, vet and build| tests
+        doctests[tests]
+        rules -->|code change| format --> vet --> tests --> build
+        rules -->|docs-only change:<br/>no format, vet or build| doctests
     end
 
     ci -->|fails| fix([Back to the builder])
@@ -255,7 +255,7 @@ flowchart TD
 
 What the numbers look like so far:
 
-- The CI job takes about 16 to 22 seconds, against a budget of 30.
+- On 31 December 2026 the CI job took 16 to 22 seconds on pull requests, against a budget of 30. The run record of each pull request holds its own figure.
 - The ruleset requires the `check` status from GitHub Actions and zero approvals. [process.md](process.md#repo-settings) says why.
 
 ## 7. Run record
@@ -269,6 +269,7 @@ erDiagram
     RUN_RECORD ||--|| REVIEW : has
     RUN_RECORD ||--o{ STOP : lists
     RUN_RECORD ||--|| CI : has
+    CI ||--|{ CI_RUN : lists
     RUN_RECORD ||--|| MERGE : has
     REVIEW ||--|{ REVIEWER_ROUND : has
 
@@ -302,7 +303,6 @@ erDiagram
     }
     REVIEW {
         int rounds
-        int open_blockers
         int backlog_issue
     }
     REVIEWER_ROUND {
@@ -322,8 +322,11 @@ erDiagram
     }
     CI {
         bool first_push_passed
-        list runs
+    }
+    CI_RUN {
+        string commit
         int job_seconds
+        int queue_seconds
     }
     MERGE {
         datetime merged_at
@@ -332,7 +335,7 @@ erDiagram
     }
 ```
 
-A value that cannot be confirmed is written as `"unknown"`, never guessed and never zero. A subagent can confirm its model but not its effort level, so `effort_used` is usually unknown today.
+[process.md](process.md#run-record) fixes the top-level fields. The names inside each group are the ones the records have used so far, and no file fixes them yet.
 
 ## Planned: a project that uses the factory
 
