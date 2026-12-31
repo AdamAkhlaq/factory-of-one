@@ -12,10 +12,9 @@ This repo is built by its own rules. Every change follows the same flow, whoever
 
 ## The rules
 
-The rules are in the [kickoff brief](docs/kickoff.md), and are not repeated here:
+The rules are in [docs/process.md](docs/process.md), and are not repeated here: the flow, the roles, the review rules, the risk rules, the rules for every pull request and how merging works.
 
-- section 3 has the flow, the roles, the review rules, the risk rules and how merging works
-- section 5 has the rules for every pull request, including branch names and titles
+The [kickoff brief](docs/kickoff.md) is the record of where the project started. Where the two differ, `docs/process.md` wins, and its last section lists the differences.
 
 ## Security
 
