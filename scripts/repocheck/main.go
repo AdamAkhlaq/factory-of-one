@@ -408,7 +408,9 @@ func brokenLink(root, file, target string) string {
 	}
 
 	if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(resolved))); err != nil {
-		return resolved + " does not exist"
+		// %q prints the path in quotes and escapes a line break, so a path
+		// that holds one cannot turn one failure line into two.
+		return fmt.Sprintf("%q does not exist", resolved)
 	}
 	return ""
 }

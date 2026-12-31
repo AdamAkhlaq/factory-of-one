@@ -138,6 +138,9 @@ func TestRulesBranchFromPullRequest(t *testing.T) {
 
 	bad := []struct{ branch, why string }{
 		{"wip", "no type and no issue"},
+		// The second amendment: when PR_BRANCH is set the rule always
+		// applies. A pull request from a fork's own main branch gets no pass.
+		{"main", "a pull request from a branch named main"},
 		{"feat/pr-rule-checks", "no issue number"},
 		{"feat/10", "no short name"},
 		{"feat/10-", "an empty short name"},

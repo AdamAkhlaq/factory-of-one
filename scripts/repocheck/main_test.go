@@ -49,7 +49,6 @@ func TestLinksRefused(t *testing.T) {
 		"angle brackets and a space": "[t](<docs/missing file.md>)",
 		"after inline code":          "Use `x` and see [t](docs/missing.md).",
 		"second link on the line":    "[ok](docs/a.svg) and [t](docs/missing.md)",
-		"outside the repo":           "[t](../outside.md)",
 		"line starts with code":      "```go``` is the language\n\n[t](docs/missing.md)",
 		"after a closed fence":       "````\n```\n[in](gone.md)\n```\n````\n\n[t](docs/missing.md)",
 	}
@@ -91,6 +90,35 @@ func TestLinksAllowed(t *testing.T) {
 				t.Errorf("failures = %q, want none", got)
 			}
 		})
+	}
+}
+
+// A link to a file that exists, but outside the repo, is refused. The repo
+// is a directory inside the throwaway one, and the file sits beside it.
+func TestLinksOutsideTheRepo(t *testing.T) {
+	t.Parallel()
+	parent := t.TempDir()
+	root := filepath.Join(parent, "repo")
+	if err := os.Mkdir(root, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(parent, "outside.md"), []byte("# outside\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	checkText(&report{out: &out}, root, "README.md", []byte("[t](../outside.md)\n"))
+	if got := out.String(); !strings.HasPrefix(got, "links: README.md:1: ") || !strings.Contains(got, "outside the repo") {
+		t.Errorf("output = %q, want one links failure that says the link points outside the repo", got)
+	}
+}
+
+// A failure is one line, whatever the link holds. %0A is a line break written
+// as a code, and it must not split the line when the path is printed.
+func TestLinksFailureIsOneLine(t *testing.T) {
+	t.Parallel()
+	got := linkFailures(t, map[string]string{"README.md": "[a](gone%0A::made-up)\n"}, "README.md")
+	if len(got) != 1 || !strings.HasPrefix(got[0], "links: README.md:1: ") {
+		t.Errorf("failures = %q, want exactly one line, starting with the links rule", got)
 	}
 }
 
