@@ -1,0 +1,59 @@
+# Roadmap
+
+The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and its docs are in place, and the spikes, the build metrics, the two proposals and the stage report are still to do. No version has been released.
+
+Each pull request that finishes a piece of a stage updates this page in the same pull request.
+
+## Stages
+
+A stage does not start until the one before it meets its "done when". The stages come from section 20 of the [kickoff brief](kickoff.md).
+
+| Stage | Goal | Done when | Release | State |
+| --- | --- | --- | --- | --- |
+| 0. Repo, gates and proof | Set up the repo and prove the risky assumptions | The repo is set up, the spikes are written up and both proposals are ready | None | **In progress** |
+| 1. One ticket, start to finish | Issue to pull request, with logging and full checks | One real issue becomes a pull request, a separate session has checked it, and `facto report` shows what it cost | `v0.1.0` | Not started |
+| 2. Trust | Separate tests, two reviewers and risk gates as `facto` commands | Planted bugs are caught, and review always stops by round two | `v0.2.0` | Not started |
+| 3. Hands-off | Automatic merge for low risk; Vercel deployment and rollback | A low-risk ticket goes live unaided, and a forced failure rolls back | `v0.3.0` | Not started |
+| 4. Improve and share | Replays, A/B tests, `init` and `update` | One agent or skill change is accepted or rejected using data, and a second project uses the factory | `v0.4.0` | Not started |
+
+Every stage ends with a stage report. From stage 1, it also ends with a release. `v1.0.0` comes once a second project has taken an update and the config format has stopped changing.
+
+## Stage 0
+
+The pieces come from section 1 of the brief. The rule checks are an extra piece, split out of the hygiene work.
+
+| Piece | State | Where |
+| --- | --- | --- |
+| Skeleton: `facto version`, `make check`, CI | Done | [#2](https://github.com/AdamAkhlaq/factory-of-one/pull/2) |
+| Hygiene files and repo settings | Done | [#5](https://github.com/AdamAkhlaq/factory-of-one/pull/5) |
+| The process: `CLAUDE.md`, agent files, the `yap` skill, `process.md` | Done | [#8](https://github.com/AdamAkhlaq/factory-of-one/pull/8) |
+| Checks that enforce the rules for every pull request | Done | [#11](https://github.com/AdamAkhlaq/factory-of-one/pull/11) |
+| Docs: architecture page | Done | [#14](https://github.com/AdamAkhlaq/factory-of-one/pull/14) |
+| Docs: decision records | Done | [#16](https://github.com/AdamAkhlaq/factory-of-one/pull/16), [#19](https://github.com/AdamAkhlaq/factory-of-one/pull/19) |
+| Docs: roadmap and docs index | Done | ROADMAP_PR |
+| Six spikes, one pull request each | Not started | See below |
+| Build metrics: `scripts/build-metrics`, the first data, the metrics page | Not started | |
+| Stage 0 report | Not started | |
+| Proposal: merging low-risk pull requests without the developer | Not started | Documents only |
+| Proposal: the release plan | Not started | Documents only |
+
+### Spikes
+
+Each spike is a small experiment with a written result. They come from section 17 of the brief.
+
+| # | Question | State |
+| --- | --- | --- |
+| 1 | Can a cloud session mark a commit as passed? | Not started |
+| 2 | Do subagents really run on the model and effort asked for? | Not started |
+| 3 | What usage data can we get? | Not started |
+| 4 | Can a separate session do the review? | Not started |
+| 5 | How fast is CI? | Not started |
+| 6 | How should low-risk pull requests merge without the developer? Design only | Not started |
+
+## What is next
+
+The spikes, in the order above. Then the build metrics and the stage 0 report, then the two proposals. After that the developer decides whether stage 0 is done.
+
+## Known gaps
+
+Review leaves minor points that were not fixed. They are tracked as issues with the [`backlog` label](https://github.com/AdamAkhlaq/factory-of-one/issues?q=is%3Aissue+label%3Abacklog), one per pull request at most.
