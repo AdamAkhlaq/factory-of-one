@@ -5,6 +5,9 @@ name: ci
 on:
   pull_request:
     branches: [main]
+    # "edited" runs the check again when the title or description changes,
+    # because the check reads both.
+    types: [opened, synchronize, reopened, edited]
   push:
     # A cache saved on main can be read by every pull request.
     branches: [main]
@@ -41,3 +44,11 @@ jobs:
             ~/go/pkg/mod
           key: go-${{ runner.os }}-${{ steps.go.outputs.version }}-${{ hashFiles('go.mod', 'go.sum') }}
       - run: make check
+        # The facts about the pull request reach the script as environment
+        # variables. They are text that anyone can write, so they are never
+        # placed inside a run line. On a push to main they are empty.
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
