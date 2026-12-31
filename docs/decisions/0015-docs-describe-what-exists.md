@@ -22,4 +22,4 @@ Docs describe what exists. Planned work is labelled as planned, in the text and 
 
 ## State today
 
-**In force by review.** Reviewer A checks the docs against the change. `make check` holds some of the docs in place: the `links` rule catches a link to a file that does not exist, and tests fail if the brief changes or if `process.md` loses a section or a risk rule. No script checks whether a sentence is true.
+**In force by review.** Reviewer A checks the docs against the change. `make check` holds some of the docs in place: the `links` rule catches a link to a file that does not exist, and tests fail if the brief changes or if `process.md` loses a section or a path from its two lists of risk paths. No script checks whether a sentence is true.

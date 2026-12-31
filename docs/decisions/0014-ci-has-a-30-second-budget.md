@@ -22,4 +22,4 @@ The blocking check has a budget of 30 seconds. Anything that cannot fit runs som
 
 ## State today
 
-**In force, watched and not enforced.** On 31 December 2026 the job ran 19 times on pull requests, and took 9 to 23 seconds from start to finish. Each run record holds its own figure. Nothing fails a run at 30 seconds: the job's only hard limit is a 2-minute timeout.
+**In force, watched and not enforced.** On 31 December 2026 the job took 9 to 23 seconds on pull requests, from start to finish. Each run record holds its own figure. Nothing fails a run at 30 seconds: the job's only hard limit is a 2-minute timeout.
