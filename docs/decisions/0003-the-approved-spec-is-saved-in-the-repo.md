@@ -12,7 +12,7 @@ An issue can be edited halfway through a job. If the builder, the test writer an
 
 ## Decision
 
-The approved spec is copied into the repo when work begins. Agents build and review against that copy.
+The approved spec is copied into the repo. Agents build and review against that copy. The brief does not say exactly when the copy is made.
 
 ## Consequences
 

@@ -17,9 +17,9 @@ A project's checks are one command that runs anywhere. Hosted CI may run that co
 ## Consequences
 
 - The check has to be fast and self-contained, because it will also run inside an agent's session.
-- In a private project, something other than hosted CI has to record that a commit passed. That part is not designed yet.
-- Decision 13 says where the one command runs.
+- In a private project, something other than hosted CI has to record that a commit passed. The brief's design is a fresh session that runs the checks and marks the commit. That is not built or proven yet.
+- Row 13 of the same table says where the one command runs. Its record is still to come.
 
 ## State today
 
-**In force for the command, planned for the rest.** `make check` is one command with no dependence on GitHub Actions. This repo is public, so Actions runs it for free on every pull request. Running the check in a separate cloud session and recording the result, for private projects, is planned.
+**In force for the command, planned for the rest.** `make check` is one command with no dependence on GitHub Actions. This repo is public, so Actions runs it for free on every pull request, and the ruleset on `main` requires that run. So this repo does depend on hosted CI today, by choice. Running the check in a separate cloud session and recording the result, for private projects, is planned.

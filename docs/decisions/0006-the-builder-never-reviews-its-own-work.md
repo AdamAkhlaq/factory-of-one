@@ -22,4 +22,4 @@ Three jobs are kept apart. A test writer writes the acceptance tests from the is
 
 ## State today
 
-**In force by hand.** The test writer and both reviewers are separate subagents with a fresh context, following the files in `.claude/agents/`. Two limits are known. They are subagents of the session that built the change, not separate sessions. And the coordinator is also the builder. CI is the one check that is fully independent of the agents.
+**In force by hand.** The test writer and both reviewers are separate subagents with a fresh context, following the files in `.claude/agents/`. The limits are known and listed under "Roles" in [process.md](../process.md): the reviewers are subagents of the session that built the change, not separate sessions, and they have a shell. The coordinator may also act as builder, and has done so for every pull request so far. CI is the one gate an agent cannot fake, but it is not fully independent either: it runs the pull request's own copy of the workflow and of `scripts/check`, and agents write both.

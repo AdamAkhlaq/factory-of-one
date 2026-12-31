@@ -22,4 +22,4 @@ The rules are a fixed list. An agent that thinks a change is riskier than the ru
 
 ## State today
 
-**In force by hand.** The rules are under "Risk rules" in [process.md](../process.md), and a test holds a copy of the two path lists, so they cannot change quietly. The coordinator and the reviewers apply them. `facto risk`, which will score a change in code, is planned for stage 2.
+**In force by hand.** The rules are under "Risk rules" in [process.md](../process.md), and a test holds a copy of the two path lists. Changing the lists means changing the test, and both files are on protected paths, so that change is high risk. The coordinator and the reviewers apply them. `facto risk`, which will score a change in code, is planned for stage 2.

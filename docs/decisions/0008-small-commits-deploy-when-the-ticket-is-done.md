@@ -16,7 +16,7 @@ Committing and deploying are separate decisions. Commits are small. A deploy hap
 
 ## Consequences
 
-- Review and blame stay readable.
+- Each step is small enough to review.
 - Deployment needs its own trigger and its own rollback, apart from merging.
 
 ## State today

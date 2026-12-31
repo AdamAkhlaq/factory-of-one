@@ -18,8 +18,8 @@ Intent lives in a GitHub issue: the problem, the outcome wanted, the acceptance 
 
 - Nothing new to install, host or learn.
 - Issues are easy to automate through the GitHub API.
-- An issue can be edited at any time, and on a public repo anyone can comment. Decision 3 and the rule on spec comments in [process.md](../process.md) deal with that.
+- An issue can be edited at any time, and on a public repo anyone can comment. [Decision 3](0003-the-approved-spec-is-saved-in-the-repo.md) and the rule on spec comments in [process.md](../process.md) deal with that.
 
 ## State today
 
-**In force.** Every change in this repo starts as an issue, using the "Intent" issue form. Blank issues are turned off.
+**In force.** Every change in this repo starts as an issue that follows the headings of the "Intent" issue form. Agents open issues through the API, which does not use the form, so nothing enforces the headings. Blank issues are turned off on the web page only.
