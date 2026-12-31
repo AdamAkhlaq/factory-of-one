@@ -10,6 +10,8 @@ What it enforces:
 - linear history, no force pushes, no deletion
 - nobody can bypass it
 
+GitHub added two values of its own when the ruleset was created: an empty `required_reviewers` list, and `require_extra_approval_for_unattributed_changes` set to true. The file records both, so that it matches the live ruleset.
+
 Zero approvals are required on purpose. Every agent acts through the maintainer's GitHub account, so an approval would prove nothing. CI is the gate.
 
 To apply it to a repo that has no ruleset, a repo admin can import the file under **Settings → Rules → Rulesets → New ruleset → Import a ruleset**, or send it to `POST /repos/AdamAkhlaq/factory-of-one/rulesets`. That call creates a new ruleset each time. To change the one that exists, send the file to `PUT /repos/AdamAkhlaq/factory-of-one/rulesets/<id>`.
