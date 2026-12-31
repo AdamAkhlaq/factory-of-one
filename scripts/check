@@ -112,11 +112,13 @@ started=$(now)
 
 if docs_only; then
   # A test may read a docs file, so the tests run on every change.
-  printf 'Docs-only change: skipping format, vet and build. The tests still run.\n'
+  printf 'Docs-only change: skipping format, vet and build. The rules and the tests still run.\n'
+  run_step rules go run ./scripts/repocheck
   run_step tests go test ./...
   finish 0
 fi
 
+run_step rules go run ./scripts/repocheck
 run_step format check_format
 run_step vet go vet ./...
 run_step tests go test ./...
