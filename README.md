@@ -4,7 +4,7 @@ A software factory for solo developers. AI agents plan, build, test and review. 
 
 ## Status
 
-Stage 0: the repo and its checks are being set up. Nothing is released.
+Stage 0, which sets up the repo and proves the risky assumptions, is in progress. Nothing is released. [docs/roadmap.md](docs/roadmap.md) says what is done and what is next.
 
 What exists today:
 
@@ -12,6 +12,8 @@ What exists today:
 - one check command, `make check`, which CI runs on every pull request
 
 Everything else in the design is planned, not built. [docs/architecture.md](docs/architecture.md) shows how the system fits together, with diagrams that mark what exists and what is planned. The original design is in the [kickoff brief](docs/kickoff.md).
+
+[docs/README.md](docs/README.md) is the index of all the docs.
 
 ## Try it
 

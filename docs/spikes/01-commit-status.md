@@ -6,7 +6,7 @@ Run on 31 December 2026, from a Claude Code cloud session, against this repo. Th
 
 ## Why it matters
 
-The plan for a private project is that a fresh cloud session runs the check command and records the pass where a ruleset can require it. [Decision 5](../decisions/0005-the-factory-never-depends-on-hosted-ci.md) and [decision 13](../decisions/0013-one-check-command-run-in-two-places.md) both rest on that. A commit status was the planned place.
+The plan for a private project is that a fresh cloud session runs the check command and records the pass where a ruleset can require it. [Decision 5](../decisions/0005-the-factory-never-depends-on-hosted-ci.md) and [decision 13](../decisions/0013-one-check-command-run-in-two-places.md) both rest on that. The brief's design has the session mark the commit as passed, and a commit status was the way to try.
 
 ## What was run
 
@@ -69,7 +69,7 @@ The check that CI posts is different. It is a check run from the app `github-act
 
 - **The planned gate for private projects cannot be built as designed.** A session cannot write the status that the ruleset would require.
 - **The refusal protects something.** If any session could post a status, the session that built a change could mark its own work as passed. GitHub could not tell it from the checking session, because both act as the developer.
-- **GitHub can tell an agent from the developer more often than we assumed.** Issues, comments, pull requests and labels carry the app mark. The brief says GitHub cannot tell the two apart. That is true for merges, and not for the rest.
+- **GitHub can tell an agent from the developer more often than we assumed.** Issues, comments, pull requests and labels carry the app mark. The brief says GitHub cannot tell the two apart. That held for the merge, and not for the other four actions in the table.
 - **GitHub cannot tell one session from another.** Every session shows as the same account through the same app. No field says which session, or which role, did a thing.
 - **The author check on spec comments is weaker than it looks.** [Decision 22](../decisions/0022-only-the-owner-adds-to-the-spec.md) accepts a comment from the owner's account. That is every agent as well as the developer.
 
@@ -87,4 +87,4 @@ The principle is that a change is checked by something other than its builder, a
 
 - Whether a status named `check` could satisfy the ruleset. It could not be posted, and the ruleset pins the source to GitHub Actions.
 - Whether a session started another way, such as by a scheduled task, has the same limit.
-- Whether the limit can be changed in a setting. The page the refusal links to does not say.
+- Whether the limit can be changed in a setting. The page the refusal links to was not read, because the session could not reach it.
