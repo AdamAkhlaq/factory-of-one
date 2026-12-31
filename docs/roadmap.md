@@ -1,6 +1,6 @@
 # Roadmap
 
-The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and its docs are in place. The spikes are under way. The build metrics, the two proposals and the stage report are still to do. No version has been released.
+The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and the first set of docs are in place. The first spike is under way. The build metrics, the two proposals and the stage report are still to do. No version has been released.
 
 Each pull request that finishes a piece of a stage updates this page in the same pull request.
 
