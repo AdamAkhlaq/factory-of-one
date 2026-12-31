@@ -1,0 +1,90 @@
+# Spike 1: can a cloud session mark a commit as passed?
+
+**No.** A cloud session cannot post a commit status: its own network proxy refuses the request before it reaches GitHub. And GitHub shows almost everything a session does as the developer's own account, so a status posted that way could not have proved who ran the check.
+
+Run on 31 December 2026, from a Claude Code cloud session, against this repo. The question comes from section 17 of the [kickoff brief](../kickoff.md).
+
+## Why it matters
+
+The plan for a private project is that a fresh cloud session runs the check command and records the pass where a ruleset can require it. [Decision 5](../decisions/0005-the-factory-never-depends-on-hosted-ci.md) and [decision 13](../decisions/0013-one-check-command-run-in-two-places.md) both rest on that. A commit status was the planned place.
+
+## What was run
+
+### 1. Post a status
+
+The target was an empty commit on the spike's own branch, so the status could touch nothing else.
+
+```sh
+gh api -X POST repos/AdamAkhlaq/factory-of-one/statuses/bca4c02ac89b48b7e7dcf7e1bc0fecb0cac00c09 \
+  -f state=success -f context=facto/checks
+```
+
+```json
+{
+  "message": "Write access to this GitHub API path is not permitted through this proxy.",
+  "documentation_url": "https://docs.anthropic.com/en/docs/claude-code/github-actions"
+}
+```
+
+The refusal comes from the session's proxy, not from GitHub. Reading the commit back shows that nothing was posted:
+
+```sh
+gh api repos/AdamAkhlaq/factory-of-one/commits/bca4c02ac89b48b7e7dcf7e1bc0fecb0cac00c09/status \
+  --jq '{state, total_count}'
+```
+
+```json
+{"state":"pending","total_count":0}
+```
+
+The limit was left alone. Nobody tried another route to post the status.
+
+### 2. Who GitHub shows as the author
+
+Each line below is the result of one read through the REST API.
+
+| What the session did | Who GitHub shows | Marked as done through the Claude app? |
+| --- | --- | --- |
+| Opened an issue | `AdamAkhlaq` | Yes |
+| Posted a comment | `AdamAkhlaq`, with the association `OWNER` | Yes |
+| Opened a pull request | `AdamAkhlaq` | Yes |
+| Added a label | `AdamAkhlaq` | Yes |
+| Merged a pull request | `AdamAkhlaq` | **No** |
+| Pushed a commit to a branch | the GitHub user `claude`, from the commit's author address. GitHub shows the commit as verified | Does not apply |
+| The squash commit that a merge creates | `AdamAkhlaq` as author, GitHub as committer, verified | Does not apply |
+
+The mark is the field `performed_via_github_app`, which holds the app `claude`. The commands:
+
+```sh
+gh api repos/AdamAkhlaq/factory-of-one/issues/21 --jq '{author: .user.login, app: .performed_via_github_app.slug}'
+gh api repos/AdamAkhlaq/factory-of-one/issues/21/comments --jq '.[0] | {author: .user.login, association: .author_association, app: .performed_via_github_app.slug}'
+gh api repos/AdamAkhlaq/factory-of-one/issues/16/timeline --jq '.[] | select(.event == "merged" or .event == "labeled") | {event, actor: .actor.login, app: .performed_via_github_app.slug}'
+gh api repos/AdamAkhlaq/factory-of-one/commits/bca4c02ac89b48b7e7dcf7e1bc0fecb0cac00c09 --jq '{author: .author.login, verified: .commit.verification.verified}'
+gh api repos/AdamAkhlaq/factory-of-one/commits/69568ab --jq '{author: .author.login, committer: .committer.login, verified: .commit.verification.verified}'
+```
+
+The check that CI posts is different. It is a check run from the app `github-actions`, with the app id 15368. The ruleset requires exactly that source.
+
+## What it means
+
+- **The planned gate for private projects cannot be built as designed.** A session cannot write the status that the ruleset would require.
+- **The refusal protects something.** If any session could post a status, the session that built a change could mark its own work as passed. GitHub could not tell it from the checking session, because both act as the developer.
+- **GitHub can tell an agent from the developer more often than we assumed.** Issues, comments, pull requests and labels carry the app mark. The brief says GitHub cannot tell the two apart. That is true for merges, and not for the rest.
+- **GitHub cannot tell one session from another.** Every session shows as the same account through the same app. No field says which session, or which role, did a thing.
+- **The author check on spec comments is weaker than it looks.** [Decision 22](../decisions/0022-only-the-owner-adds-to-the-spec.md) accepts a comment from the owner's account. That is every agent as well as the developer.
+
+## The smallest change that keeps the principle
+
+The principle is that a change is checked by something other than its builder, and that the pass is recorded where the merge step can require it. Three ways to keep it, smallest first:
+
+1. **Record the pass as a comment, and enforce it in the merge step.** The checking session posts a comment in a fixed form that names the commit and the result. The step that merges, a person or later `facto`, refuses without it. This needs nothing new. What is lost: GitHub itself no longer blocks the merge, so a merge made by hand on the website skips the gate. And a comment proves no more than a status would have, because any session can post one.
+2. **Let a small workflow post the status.** The session still runs the checks. A workflow that runs from `main`, and never runs the pull request's code, turns the recorded result into a status that a ruleset can require. GitHub blocks the merge again. It uses a few seconds of hosted CI for each pull request, which bends decision 5. The same weakness remains: the workflow cannot tell which session wrote the result.
+3. **Give the checker its own identity.** Something that is not a cloud session, with its own credentials, runs or confirms the checks and posts the status. That is the only way the status proves who checked. It is the most to set up, and the credentials cannot live in a cloud environment, where every session could use them.
+
+**Suggested:** option 1 for stage 1, because it is enough to prove the flow on one ticket and adds nothing. Decide between 2 and 3 before stage 3, when a private project would merge without the developer. That choice belongs with the merge proposal from spike 6. The decision is the developer's.
+
+## Not tested
+
+- Whether a status named `check` could satisfy the ruleset. It could not be posted, and the ruleset pins the source to GitHub Actions.
+- Whether a session started another way, such as by a scheduled task, has the same limit.
+- Whether the limit can be changed in a setting. The page the refusal links to does not say.
