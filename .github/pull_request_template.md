@@ -10,7 +10,7 @@ Closes #
 
 ## Risk and reason
 
-<!-- Low or high, and the rule that sets it. The rules are in section 3 of docs/kickoff.md. -->
+<!-- Low or high, and the rule that sets it. The rules are under "Risk rules" in docs/process.md. -->
 
 ## What could break
 
