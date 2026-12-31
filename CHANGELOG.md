@@ -14,3 +14,10 @@ What changed in each version. The format follows [Keep a Changelog](https://keep
 - `CODEOWNERS`, `.gitignore` and `.editorconfig`.
 - A pull request template, an "Intent" issue form and weekly, grouped dependency updates.
 - The ruleset that protects `main`, recorded in `.github/rulesets/main.json`.
+- The process this repo is built by: `CLAUDE.md`, agent definitions for the test writer, the builder and both reviewers, and `docs/process.md`.
+- The `yap` skill, copied unchanged, with a test that fails if the copy is edited.
+- The form settings in `.github/ISSUE_TEMPLATE/config.yml`, which turn blank issues off.
+
+### Removed
+
+- Both 400-line rules: the limit on pull request size, and size as a reason for high risk. See `docs/process.md`.
