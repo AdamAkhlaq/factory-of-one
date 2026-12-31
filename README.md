@@ -11,7 +11,7 @@ What exists today:
 - one command, `facto version`
 - one check command, `make check`, which CI runs on every pull request
 
-Everything else in the design is planned, not built. The design is in the [kickoff brief](docs/kickoff.md).
+Everything else in the design is planned, not built. [docs/architecture.md](docs/architecture.md) shows how the system fits together, with diagrams that mark what exists and what is planned. The original design is in the [kickoff brief](docs/kickoff.md).
 
 ## Try it
 
