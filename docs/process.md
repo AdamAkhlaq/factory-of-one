@@ -43,7 +43,7 @@ Agents use this command and do not fetch the other comments. The author check ke
 
 The issue body is never edited after building begins. Changes go in an amendment.
 
-Issues 1, 3 and 7 were opened before this page existed, and their plan comments start with other words. They are history. Every later plan uses the first line above.
+Issue 7 was opened before this page existed, and its plan comment starts with other words, so the command does not print it. It is history. Every later plan uses the first line above.
 
 ### Rules for every pull request
 
@@ -57,7 +57,24 @@ Issues 1, 3 and 7 were opened before this page existed, and their plan comments 
 - Formatting and lint are checks, never review comments.
 - A new top-level file needs a reason in the pull request.
 
-Checks that enforce these rules are planned, not built. Today `make check` covers formatting, vet, the tests and the build.
+`make check` enforces the ones a script can test. Its first step, `rules`, runs `scripts/repocheck`:
+
+| Rule | Fails when |
+| --- | --- |
+| `title` | the pull request title does not follow Conventional Commits |
+| `branch` | the branch is not named `<type>/<issue>-<short-name>` |
+| `issue-link` | the description does not hold `Closes #<number>` |
+| `links` | a Markdown link points to a file in the repo that does not exist |
+| `todo` | a line outside Markdown has the to-do word and no issue number |
+| `binary` | a tracked file is not text, unless it is under a `testdata` directory |
+| `top-level` | a top-level name is not on the list in `scripts/repocheck` |
+| `session-link` | a tracked file holds a link to a Claude session |
+
+The first three need facts about the pull request. CI passes them in, and it runs again when a title or description is edited. Locally, `title` and `issue-link` are skipped, and the output says so. A pull request opened by Dependabot is exempt from `branch` and `issue-link`, judged by who opened it.
+
+A test also holds a copy of the two path lists under [Risk rules](#risk-rules), so changing the lists means changing the test.
+
+Not checked by a script yet: one purpose, commented-out code, generated files that are text, and the decision record for a dependency.
 
 ## Roles
 

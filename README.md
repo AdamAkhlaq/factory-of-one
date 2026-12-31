@@ -29,9 +29,9 @@ This prints `facto dev`.
 make check
 ```
 
-This runs the format check, `go vet`, the tests and the build, and prints how long each step took.
+This runs the rules for every pull request, the format check, `go vet`, the tests and the build, and prints how long each step took. The rules step fails on a broken relative link, a stray top-level file and the like. [docs/process.md](docs/process.md#rules-for-every-pull-request) lists the rules.
 
-There is a docs-only fast path. When every changed file is under `docs/` or is a top-level `.md` file, and none is a Go file, the check skips format, vet and build. The tests always run.
+There is a docs-only fast path. When every changed file is under `docs/` or is a top-level `.md` file, and none is a Go file, the check skips format, vet and build. The rules and the tests always run.
 
 The check compares your work with `origin/main`. To compare with another commit, set `CHECK_BASE`:
 
