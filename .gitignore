@@ -1,0 +1,15 @@
+# Go build output
+/facto
+/dist/
+*.test
+*.out
+
+# Test fixtures are never ignored, whatever they are called.
+!testdata/**
+!**/testdata/**
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+*.swp

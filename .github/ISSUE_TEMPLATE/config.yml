@@ -1,0 +1,6 @@
+# People start from the Intent form. Security reports go to the private route.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/AdamAkhlaq/factory-of-one/security/advisories/new
+    about: Report it privately. Please do not open a public issue.
