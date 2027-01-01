@@ -37,12 +37,21 @@ jobs:
           # Report the Go that is installed. Never download another one.
           GOTOOLCHAIN: local
         run: echo "version=$(go env GOVERSION)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Load the newest cache that main has saved. The name ends with the
+      # commit, so it never matches as a whole. GitHub then takes the newest
+      # cache whose name starts with the first restore key: the same Go and the
+      # same dependencies. If there is none, it tries the second: the same Go.
+      # The "-" after the Go version matters. Without it, go1.26.1 would also
+      # load a cache made by go1.26.10.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-${{ runner.os }}-${{ steps.go.outputs.version }}-${{ hashFiles('go.mod', 'go.sum') }}
+          key: go-${{ runner.os }}-${{ steps.go.outputs.version }}-${{ hashFiles('go.mod', 'go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            go-${{ runner.os }}-${{ steps.go.outputs.version }}-${{ hashFiles('go.mod', 'go.sum') }}-
+            go-${{ runner.os }}-${{ steps.go.outputs.version }}-
       - run: make check
         # The facts about the pull request reach the script as environment
         # variables. They are text that anyone can write, so they are never
@@ -52,3 +61,12 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+      # Save a fresh cache after every merge, once the check has passed. A pull
+      # request saves nothing: no other pull request could read its cache.
+      - if: github.event_name == 'push'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ steps.go.outputs.version }}-${{ hashFiles('go.mod', 'go.sum') }}-${{ github.sha }}
