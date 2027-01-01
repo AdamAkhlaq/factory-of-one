@@ -18,7 +18,7 @@ There is one check command. In a public repo, GitHub Actions runs it. In a priva
 
 - People, agents and CI all run the same command. A local run skips the rules that need a pull request, such as the title, so a pass in CI covers a little more.
 - The command has to be fast and need nothing that only one of the two places has.
-- The second place, the cloud session, still has to be proven.
+- The second place, the cloud session, still has to be proven. [Spike 1](../spikes/01-commit-status.md) found that such a session cannot record its result as a commit status.
 
 ## State today
 

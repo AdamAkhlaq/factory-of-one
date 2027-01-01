@@ -11,6 +11,7 @@ This page says where everything is. The docs describe what exists today, and any
 | [process.md](process.md) | How is this repo built? The flow, roles, review, risk rules and repo settings |
 | [roadmap.md](roadmap.md) | Which stage are we in, what is done and what is next? |
 | [decisions/](decisions/README.md) | Why was each big choice made, and is it in force today? One record per decision |
+| [spikes/](spikes/README.md) | What did each experiment prove? One write-up per spike |
 | [kickoff.md](kickoff.md) | Where did the project start? The original brief, kept unchanged |
 | [../CHANGELOG.md](../CHANGELOG.md) | What changed? |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | How do I propose a change? |
@@ -29,4 +30,3 @@ These are in the plan for stage 0 and do not exist yet.
 | `metrics.md`, with its data in `metrics/` | How is the build going? |
 | `releasing.md` | How is a version cut, and what does a version promise? |
 | `reports/` | What happened in each stage? |
-| `spikes/` | What did each experiment prove? |

@@ -20,6 +20,7 @@ What changed in each version. The format follows [Keep a Changelog](https://keep
 - `docs/architecture.md`: how the system works, in seven diagrams that mark what is built and what is planned.
 - `docs/decisions/`: a record for each of the 18 decisions in the brief and for four made since, each with its state today.
 - `docs/roadmap.md` and `docs/README.md`: what is done and what is next, and an index of the docs.
+- `docs/spikes/`: the write-up for spike 1, on whether a cloud session can mark a commit as passed.
 
 ### Removed
 
