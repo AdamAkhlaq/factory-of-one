@@ -14,8 +14,8 @@ A release has four binaries, a file of checksums, notes and a tag. The job that 
 
 | | `go build` and `gh` | [GoReleaser](https://goreleaser.com/) | [release-please](https://github.com/googleapis/release-please) |
 | --- | --- | --- | --- |
-| What it does | Builds and publishes, in a short script of ours | Builds, packs and publishes, from a config file | Writes the release pull request, the changelog and the tag. It does not build |
-| New things to trust in the job that can write | None. Go is on the machine already, and `gh` comes from GitHub | A third-party program | A third-party action |
+| What it does | A short script of ours builds. A few lines in the workflow publish | Builds, packs and publishes, from a config file | Writes the release pull request, the changelog and the tag. It does not build |
+| New things to trust in the job that can write | Only what GitHub makes: `gh`, and its actions for passing files between jobs and for signing in as the app | A third-party program | A third-party action |
 | Notes in plain English | Written by an agent, reviewed by the developer | Taken from a file we write, or from commit titles | Made from commit titles |
 | Code of ours to look after | The script, perhaps 40 lines | A config file | A config file, and still a build script |
 | Homebrew, Linux packages, signing | We would have to write each one | Built in | No |
@@ -28,7 +28,7 @@ release-please solves a different problem. It writes the changelog from commit t
 
 ## Consequences
 
-- No dependency, no third-party code with write access, and nothing to keep up to date.
+- No dependency in the code, and no third-party code with write access. GitHub's own actions have to be pinned and kept up to date, as in `ci.yml`.
 - The script needs its own tests.
 - Each new kind of package is work for us.
 
