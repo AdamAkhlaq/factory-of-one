@@ -1,7 +1,7 @@
 ---
 name: builder
 description: Builder. Makes the acceptance tests for an issue pass and writes the docs, on one branch. Start it with the issue number and the branch name.
-model: claude-fable-5-2
+model: claude-opus-5-6
 effort: high
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
