@@ -20,7 +20,7 @@ Every stage ends with a stage report. From stage 1, it also ends with a release.
 
 ## Stage 0
 
-The pieces come from section 1 of the brief. The rule checks are an extra piece, split out of the hygiene work.
+The pieces come from section 1 of the brief. The rule checks are an extra piece, split out of the hygiene work. So is the rule on someone else's code, which the stage report suggested.
 
 | Piece | State | Where |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Each spike is a small experiment with a written result. They come from section 1
 
 ## What is next
 
-The developer reads the [stage 0 report](reports/stage-0.md) and decides three things: whether stage 0 is done, which of the suggested changes to make, and what happens to the two proposals. Then stage 1 gets a plan.
+The developer reads the [stage 0 report](reports/stage-0.md) and decides three things: whether stage 0 is done, which of the other suggested changes to make, and what happens to the two proposals. Then stage 1 gets a plan.
 
 ## Known gaps
 
