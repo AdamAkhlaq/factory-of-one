@@ -27,6 +27,7 @@ What changed in each version. The format follows [Keep a Changelog](https://keep
 
 ### Changed
 
+- A session never runs code from a pull request that someone else opened. Reviewers read it and use the result of CI. See `docs/process.md`.
 - Every agent that works on this repo runs on Opus 5.6 at `high` effort. It was Fable 5.2. See `docs/decisions/0023-every-agent-runs-on-opus.md`.
 
 ### Removed
