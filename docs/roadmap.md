@@ -1,6 +1,6 @@
 # Roadmap
 
-The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and the first set of docs are in place. All six spikes are done. Both proposals are written and wait for the developer's decision. The build metrics and the stage report are still to do. No version has been released.
+The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and the first set of docs are in place. All six spikes are done. Both proposals are written and wait for the developer's decision. The stage report is still to do. No version has been released.
 
 Each pull request that finishes a piece of a stage updates this page in the same pull request.
 
@@ -32,7 +32,7 @@ The pieces come from section 1 of the brief. The rule checks are an extra piece,
 | Docs: decision records | Done | [#16](https://github.com/AdamAkhlaq/factory-of-one/pull/16), [#19](https://github.com/AdamAkhlaq/factory-of-one/pull/19) |
 | Docs: roadmap and docs index | Done | [#23](https://github.com/AdamAkhlaq/factory-of-one/pull/23) |
 | Six spikes, one pull request each | Done | See below |
-| Build metrics: `scripts/build-metrics`, the first data, the metrics page | Not started | |
+| Build metrics: `scripts/build-metrics`, the first data, the metrics page | Done | See [the page](metrics.md) |
 | Stage 0 report | Not started | |
 | Proposal: merging low-risk pull requests without the developer | Written, waiting for the developer's decision | [Spike 6](spikes/06-merge-automation.md). Nothing is built |
 | Proposal: the release plan | Written, waiting for the developer's decision | [releasing.md](releasing.md). Nothing is built |
@@ -52,7 +52,7 @@ Each spike is a small experiment with a written result. They come from section 1
 
 ## What is next
 
-The build metrics, then the stage 0 report. After that the developer decides whether stage 0 is done.
+The stage 0 report. After that the developer decides whether stage 0 is done.
 
 ## Known gaps
 
