@@ -163,7 +163,7 @@ A change is **high risk** if any of these is true. Otherwise it is low risk.
 - It prepares a release.
 - A reviewer or the coordinator raises it.
 
-`**/` means in any folder. Claude Code [reads these files as instructions](https://code.claude.com/docs/en/memory) wherever they are, so a low-risk change must not be able to add one. The `agent-files` rule in `make check` refuses them as well.
+`**/` means in any folder. For the files that give agents instructions, upper and lower case count as the same. Claude Code [can load them from any folder](https://code.claude.com/docs/en/memory), `AGENTS.md` only in some cases, so a low-risk change must not be able to add one. The `agent-files` rule in `make check` refuses them as well.
 
 Size does not make a change high risk. Both size rules in the brief were removed (see [Differences from the brief](#differences-from-the-brief)).
 
