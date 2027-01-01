@@ -1,6 +1,6 @@
 # Roadmap
 
-The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and the first set of docs are in place. Five of six spikes are done. The release plan is written and waits for the developer's decision. The build metrics, the proposal on merging and the stage report are still to do. No version has been released.
+The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and the first set of docs are in place. All six spikes are done. Both proposals are written and wait for the developer's decision. The build metrics and the stage report are still to do. No version has been released.
 
 Each pull request that finishes a piece of a stage updates this page in the same pull request.
 
@@ -31,10 +31,10 @@ The pieces come from section 1 of the brief. The rule checks are an extra piece,
 | Docs: architecture page | Done | [#14](https://github.com/AdamAkhlaq/factory-of-one/pull/14) |
 | Docs: decision records | Done | [#16](https://github.com/AdamAkhlaq/factory-of-one/pull/16), [#19](https://github.com/AdamAkhlaq/factory-of-one/pull/19) |
 | Docs: roadmap and docs index | Done | [#23](https://github.com/AdamAkhlaq/factory-of-one/pull/23) |
-| Six spikes, one pull request each | In progress | See below |
+| Six spikes, one pull request each | Done | See below |
 | Build metrics: `scripts/build-metrics`, the first data, the metrics page | Not started | |
 | Stage 0 report | Not started | |
-| Proposal: merging low-risk pull requests without the developer | Not started | Documents only |
+| Proposal: merging low-risk pull requests without the developer | Written, waiting for the developer's decision | [Spike 6](spikes/06-merge-automation.md). Nothing is built |
 | Proposal: the release plan | Written, waiting for the developer's decision | [releasing.md](releasing.md). Nothing is built |
 
 ### Spikes
@@ -48,7 +48,7 @@ Each spike is a small experiment with a written result. They come from section 1
 | 3 | What usage data can we get? | Done. See the [write-up](spikes/03-usage-data.md) |
 | 4 | Can a separate session do the review? | Done: yes, with limits. See the [write-up](spikes/04-separate-session.md) |
 | 5 | How fast is CI? | Done: within the budget. See the [write-up](spikes/05-ci-speed.md) |
-| 6 | How should low-risk pull requests merge without the developer? Design only | Not started |
+| 6 | How should low-risk pull requests merge without the developer? Design only | Written. See the [proposal](spikes/06-merge-automation.md) |
 
 ## What is next
 
