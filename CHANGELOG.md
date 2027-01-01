@@ -28,6 +28,7 @@ What changed in each version. The format follows [Keep a Changelog](https://keep
 ### Changed
 
 - CI saves a fresh cache on every merge to `main`, and a pull request loads the newest one. The cache was saved once and never again.
+- `make check` runs every test again each time. Go could reuse an old pass for a program that had been broken since.
 - Every agent that works on this repo runs on Opus 5.6 at `high` effort. It was Fable 5.2. See `docs/decisions/0023-every-agent-runs-on-opus.md`.
 
 ### Removed
