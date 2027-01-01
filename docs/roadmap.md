@@ -35,7 +35,7 @@ The pieces come from section 1 of the brief. The rule checks are an extra piece,
 | Build metrics: `scripts/build-metrics`, the first data, the metrics page | Not started | |
 | Stage 0 report | Not started | |
 | Proposal: merging low-risk pull requests without the developer | Not started | Documents only |
-| Proposal: the release plan | Not started | Documents only |
+| Proposal: the release plan | Written, waiting for the developer's decision | [releasing.md](releasing.md). Nothing is built |
 
 ### Spikes
 
