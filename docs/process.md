@@ -88,7 +88,7 @@ Not checked by a script yet: one purpose, commented-out code, generated files th
 
 The test writer and both reviewers are always separate subagents, so each starts with a fresh context. Their instructions are the agent files in `.claude/agents/`.
 
-Every agent runs on Fable 5.2 (`claude-fable-5-2`) at `high` effort. The agent files set both. A subagent started without an agent file is given the model alias `fable` and effort `high` explicitly. Nobody switches to another model or a lower effort to save usage.
+Every agent runs on Opus 5.6 (`claude-opus-5-6`) at `high` effort. The agent files set both. A subagent started without an agent file is given the model alias `opus` and effort `high` explicitly. Nobody switches to another model or a lower effort to save usage.
 
 **Known limits:** the reviewers are subagents of the session that built the change. They have a fresh context, but not a separate session. They have no tool that edits files, but they do have a shell, which they need for `git` and `gh`, so nothing but their instructions stops them writing or pushing.
 
@@ -260,3 +260,4 @@ The ruleset requires zero approvals on purpose. Every agent acts through the dev
 | A reviewer reads only the issue body and the spec comments posted by the repo owner's account | Narrows "the spec" in section 13, rule 1. Anyone can comment on a public issue |
 | In round two the start message has one more line, with the round and the reviewer's own round-one comment | Section 3 says the message holds only four values |
 | Planted bugs for measuring reviewers are planned for a later stage | Section 13, rule 7, is not applied yet |
+| Every agent runs on Opus 5.6, by the developer's instruction on 1 January 2027. See [decision 23](decisions/0023-every-agent-runs-on-opus.md) | Changes section 4, which names Fable 5.2 |

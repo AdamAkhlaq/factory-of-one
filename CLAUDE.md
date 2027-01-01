@@ -20,7 +20,7 @@ This file holds only the rules that cannot be a check. The full process is in [d
 
 ## Models
 
-Every agent runs on Fable 5.2 (`claude-fable-5-2`) at `high` effort. The agent files in `.claude/agents/` set both. Do not switch to another model or a lower effort to save usage. If usage is a problem, stop and tell the developer.
+Every agent runs on Opus 5.6 (`claude-opus-5-6`) at `high` effort. The agent files in `.claude/agents/` set both. Do not switch to another model or a lower effort to save usage. If usage is a problem, stop and tell the developer.
 
 ## Working here
 

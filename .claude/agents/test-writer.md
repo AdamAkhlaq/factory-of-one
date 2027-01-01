@@ -1,7 +1,7 @@
 ---
 name: test-writer
 description: Test writer. Writes the acceptance tests for an issue before any code exists, from the issue alone. Start it with the issue number.
-model: claude-fable-5-2
+model: claude-opus-5-6
 effort: high
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---

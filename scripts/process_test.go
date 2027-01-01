@@ -135,7 +135,7 @@ func TestAgentFrontMatter(t *testing.T) {
 		// covers both a missing line and a wrong value.
 		for key, want := range map[string]string{
 			"name":   name,
-			"model":  "claude-fable-5-2",
+			"model":  "claude-opus-5-6",
 			"effort": "high",
 		} {
 			if got := fields[key]; got != want {

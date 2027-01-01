@@ -28,5 +28,6 @@ Each record has the same parts: a summary, then Status, Context, Decision, Conse
 | 20 | [The MIT licence](0020-mit-licence.md) |
 | 21 | [Both size rules are removed](0021-size-rules-removed.md) |
 | 22 | [Only the repo owner's account can add to the spec](0022-only-the-owner-adds-to-the-spec.md) |
+| 23 | [Every agent runs on Opus 5.6](0023-every-agent-runs-on-opus.md) |
 
-Records 1 to 18 are the rows of the brief. Records 19 to 22 are decisions made since.
+Records 1 to 18 are the rows of the brief. Records 19 to 23 are decisions made since.

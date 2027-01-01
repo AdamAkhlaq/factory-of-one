@@ -1,7 +1,7 @@
 ---
 name: reviewer-b
 description: Reviewer B, risk. Looks for what a pull request could break, such as security, data loss, weakened checks, poor hygiene and anything not safe to publish. Start it with the issue, pull request, base commit and head commit.
-model: claude-fable-5-2
+model: claude-opus-5-6
 effort: high
 tools: Read, Grep, Glob, Bash
 ---

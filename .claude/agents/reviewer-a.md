@@ -1,7 +1,7 @@
 ---
 name: reviewer-a
 description: Reviewer A, spec. Checks that a pull request does what its issue asked, that the tests prove it, and that the docs match. Start it with the issue, pull request, base commit and head commit.
-model: claude-fable-5-2
+model: claude-opus-5-6
 effort: high
 tools: Read, Grep, Glob, Bash
 ---
