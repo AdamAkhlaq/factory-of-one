@@ -1,6 +1,6 @@
 # Spike 5: how fast is CI?
 
-**The budget holds today. The median job takes 19.5 seconds with a warm cache and 28 seconds with a cold one.** The limit is a median of 30 seconds. Cold runs have almost no room left, and two of the five went over. Warm runs will drift towards cold ones as code is added, because the saved cache is never refreshed.
+**The budget holds today. The median job takes 19.5 seconds with a warm cache and 28 seconds with a cold one.** The limit is a median of 30 seconds. Cold runs have almost no room left, and two of the five went over. Warm runs would drift towards cold ones as code is added, because the saved cache was never refreshed. That has been fixed since.
 
 Run on 1 January 2027. The question comes from section 17 of the [kickoff brief](../kickoff.md), and the budget from its section 6. It was measured on 53 successful runs: every one since the rule checks were added to `make check`, on 31 December 2026.
 
@@ -80,6 +80,8 @@ The cost is real: a list of changed files that has to be right in three settings
 For the median, yes, for now. There are about 10 seconds to spare. Two things will use them up.
 
 ### The saved cache is frozen
+
+**Fixed since, in issue [#53](https://github.com/AdamAkhlaq/factory-of-one/issues/53).** Every merge to `main` now saves a fresh cache. The rest of this section says how it was when this was measured.
 
 The name of the cache holds the Go version and a hash of `go.mod` and `go.sum`. When a cache with that name exists, GitHub loads it and does not save a new one. The logs of warm runs say so: "Cache hit occurred on the primary key …, not saving cache". `go.mod` has not changed since the first pull request. So every warm run starts from the build output of that day, and compiles everything that was added since, every time.
 
