@@ -18,9 +18,13 @@ What changed in each version. The format follows [Keep a Changelog](https://keep
 - The `yap` skill, copied unchanged, with a test that fails if the copy is edited.
 - Checks in `make check` for the rules that every pull request must follow: the title, the branch name, the issue link, relative links, to-do notes without an issue, binaries, top-level files and session links.
 - `docs/architecture.md`: how the system works, in seven diagrams that mark what is built and what is planned.
-- `docs/decisions/`: a record for each of the 18 decisions in the brief and for four made since, each with its state today.
+- `docs/decisions/`: a record for each of the 18 decisions in the brief and for five made since, each with its state today.
 - `docs/roadmap.md` and `docs/README.md`: what is done and what is next, and an index of the docs.
 - `docs/spikes/`: the write-ups for spike 1, on whether a cloud session can mark a commit as passed, spike 2, on whether subagents run on the model and effort asked for, and spike 3, on what usage data a session can give.
+
+### Changed
+
+- Every agent that works on this repo runs on Opus 5.6 at `high` effort. It was Fable 5.2. See `docs/decisions/0023-every-agent-runs-on-opus.md`.
 
 ### Removed
 
