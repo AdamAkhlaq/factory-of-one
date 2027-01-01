@@ -1,6 +1,6 @@
 # Roadmap
 
-The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and the first set of docs are in place. All six spikes are done. Both proposals are written and wait for the developer's decision. The stage report is still to do. No version has been released.
+The factory is built in five stages. **Every piece of stage 0 is done,** and the [stage report](reports/stage-0.md) says what it showed. The developer decides whether the stage is finished. Two proposals wait for a decision as well. No version has been released.
 
 Each pull request that finishes a piece of a stage updates this page in the same pull request.
 
@@ -10,7 +10,7 @@ A stage does not start until the one before it meets its "done when". The stages
 
 | Stage | Goal | Done when | Release | State |
 | --- | --- | --- | --- | --- |
-| 0. Repo, gates and proof | Set up the repo and prove the risky assumptions | The repo is set up, the spikes are written up and both proposals are ready | None | **In progress** |
+| 0. Repo, gates and proof | Set up the repo and prove the risky assumptions | The repo is set up, the spikes are written up and both proposals are ready | None | **Waiting for the developer's decision** |
 | 1. One ticket, start to finish | Issue to pull request, with logging and full checks | One real issue becomes a pull request, a separate session has checked it, and `facto report` shows what it cost | `v0.1.0` | Not started |
 | 2. Trust | Separate tests, two reviewers and risk gates as `facto` commands | Planted bugs are caught, and review always stops by round two | `v0.2.0` | Not started |
 | 3. Hands-off | Automatic merge for low risk; Vercel deployment and rollback | A low-risk ticket goes live unaided, and a forced failure rolls back | `v0.3.0` | Not started |
@@ -33,7 +33,7 @@ The pieces come from section 1 of the brief. The rule checks are an extra piece,
 | Docs: roadmap and docs index | Done | [#23](https://github.com/AdamAkhlaq/factory-of-one/pull/23) |
 | Six spikes, one pull request each | Done | See below |
 | Build metrics: `scripts/build-metrics`, the first data, the metrics page | Done | See [the page](metrics.md) |
-| Stage 0 report | Not started | |
+| Stage 0 report | Done | See [the report](reports/stage-0.md) |
 | Proposal: merging low-risk pull requests without the developer | Written, waiting for the developer's decision | [Spike 6](spikes/06-merge-automation.md). Nothing is built |
 | Proposal: the release plan | Written, waiting for the developer's decision | [releasing.md](releasing.md). Nothing is built |
 
@@ -52,7 +52,7 @@ Each spike is a small experiment with a written result. They come from section 1
 
 ## What is next
 
-The stage 0 report. After that the developer decides whether stage 0 is done.
+The developer reads the [stage 0 report](reports/stage-0.md) and decides three things: whether stage 0 is done, which of the suggested changes to make, and what happens to the two proposals. Then stage 1 gets a plan.
 
 ## Known gaps
 

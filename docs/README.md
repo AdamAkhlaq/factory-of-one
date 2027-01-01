@@ -12,6 +12,7 @@ This page says where everything is. The docs describe what exists today, and any
 | [roadmap.md](roadmap.md) | Which stage are we in, what is done and what is next? |
 | [metrics.md](metrics.md) | How is the build going, in numbers? A program builds it from [metrics/data.jsonl](metrics/data.jsonl) |
 | [releasing.md](releasing.md) | How will a version be cut, and what does it promise? A proposal: nothing in it is built |
+| [reports/stage-0.md](reports/stage-0.md) | What happened in stage 0, what surprised us and what should change? |
 | [decisions/](decisions/README.md) | Why was each big choice made, and is it in force today? One record per decision |
 | [spikes/](spikes/README.md) | What did each experiment prove? One write-up per spike |
 | [kickoff.md](kickoff.md) | Where did the project start? The original brief, kept unchanged |
@@ -22,11 +23,3 @@ This page says where everything is. The docs describe what exists today, and any
 ## Which page wins
 
 `process.md` is the source for how the repo is built. Where it differs from `kickoff.md`, `process.md` wins, and its last section lists every difference. `kickoff.md` is history.
-
-## Planned pages
-
-These are in the plan for stage 0 and do not exist yet.
-
-| Page | Will answer |
-| --- | --- |
-| `reports/` | What happened in each stage? |
