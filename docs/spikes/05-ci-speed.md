@@ -1,6 +1,6 @@
 # Spike 5: how fast is CI?
 
-**The budget holds today. The median job takes 19.5 seconds with a warm cache and 28 seconds with a cold one.** The limit is a median of 30 seconds. Cold runs have almost no room left, and two of the five went over.
+**The budget holds today. The median job takes 19.5 seconds with a warm cache and 28 seconds with a cold one.** The limit is a median of 30 seconds. Cold runs have almost no room left, and two of the five went over. Warm runs will drift towards cold ones as code is added, because the saved cache is never refreshed.
 
 Run on 1 January 2027. The question comes from section 17 of the [kickoff brief](../kickoff.md), and the budget from its section 6. It was measured on 53 successful runs: every one since the rule checks were added to `make check`, on 31 December 2026.
 
@@ -34,7 +34,7 @@ The slowest step is `make check`. Inside it, in seconds, as medians:
 | Build | 0.2 | 0.2 |
 | All of `make check` | 11.4 | 21.4 |
 
-The rest of the job, about 7 to 8 seconds, is starting the machine, fetching the code, and loading or saving the cache.
+The rest of the job is starting the machine, fetching the code, and loading or saving the cache. It takes 6.5 seconds as a median, and between 4 and 15 on warm runs. That is a large part of why runs differ.
 
 - **The tests are the largest part.** Most of them start other programs: `make check` itself, git and Go. That is slow compared with a test that only calls a function.
 - **The first step to use Go pays extra.** The rules take about 3 seconds on GitHub and about 0.2 on the session's machine. Before the rules existed, vet came first, and it took 2 to 3 seconds in most warm runs. Now it takes 0.7. Why the first step is slow was not found.
@@ -66,7 +66,8 @@ To make them, a draft pull request ([#35](https://github.com/AdamAkhlaq/factory-
 | Warm runs | Runs | Median job time |
 | --- | --- | --- |
 | Docs only, with the three steps skipped | 23 | 20 |
-| All other runs | 25 | 18 |
+| Docs only, with every step run: pushes to `main`, and runs just after a merge | 12 | 18.5 |
+| Changes that touch code | 13 | 18 |
 
 The docs-only runs were not even faster. The difference is smaller than the normal spread between runs.
 
@@ -76,17 +77,38 @@ The cost is real: a list of changed files that has to be right in three settings
 
 ## Will the budget hold?
 
-For the median, yes, for now. There are about 10 seconds to spare. In two days the tests went from about 4 seconds to about 8, and they are what will use up the rest:
+For the median, yes, for now. There are about 10 seconds to spare. Two things will use them up.
+
+### The saved cache is frozen
+
+The name of the cache holds the Go version and a hash of `go.mod` and `go.sum`. When a cache with that name exists, GitHub loads it and does not save a new one. The logs of warm runs say so: "Cache hit occurred on the primary key …, not saving cache". `go.mod` has not changed since the first pull request. So every warm run starts from the build output of that day, and compiles everything that was added since, every time.
+
+Review of this page found this, and it was measured again on the session's machine. A cache was filled at the first pull request. Then the Go steps ran on today's code, in seconds, twice each:
+
+| Starting from | Go steps |
+| --- | --- |
+| The old cache, today's code | 1.4 and 1.5 |
+| The old cache, today's code and one new import, `net/http` | 7.8 and 8.0 |
+| No cache at all | 8.3 and 8.2 |
+
+**One import from the standard library can cost a warm run almost as much as having no cache.** No dependency is needed for that. On GitHub's machine the difference between warm and cold is about 8 seconds, so the median could move from 19.5 to about 28.
+
+The fix is small: save a new cache for each commit on `main`, and let a pull request load the newest one. That changes `.github/workflows/ci.yml`, so it is its own high-risk pull request.
+
+### The code and the tests grow
+
+The ten runs just before these 53 spent between 3.5 and 6.3 seconds on the tests, with a median of 4.7. Now it is 8.
 
 - **More tests that start programs.** Stage 1 adds real commands. Test them by calling the function, and keep a few tests that run the whole program.
 - **The first dependency.** It makes cold runs slower, and they have 2 seconds left.
 - **A linter, if one is added.** The brief lists it. It was not measured here.
 
-What to do, in this order, and only when it is needed:
+What to do, in this order:
 
-1. Watch the median. The build metrics will show it for every pull request.
-2. When warm runs pass 25 seconds, look at the slowest tests first.
-3. Then run the steps side by side. They run one after another today.
+1. Refresh the cache, as described above. Do this one early: it is cheap, and it gets worse with every change.
+2. Watch the median. The build metrics will show it for every pull request.
+3. When warm runs pass 25 seconds, look at the slowest tests first.
+4. Then run the steps side by side. They run one after another today.
 
 The target does not need to change.
 
@@ -120,6 +142,32 @@ This prints the median, the 95th percentile and the worst job time. Put `$2` in 
 ```sh
 awk -F'\t' '$4 == "warm" {print $3}' runs.tsv | sort -n |
   awk '{a[NR] = $1} END {m = NR % 2 ? a[(NR+1)/2] : (a[NR/2] + a[NR/2+1]) / 2; print NR, m, a[int(.95*NR + .9999)], a[NR]}'
+```
+
+This prints the median of one step. Put another step's name in place of `tests`:
+
+```sh
+awk -F'\t' '$4 == "warm"' runs.tsv | grep -o 'tests=[0-9.]*' | cut -d= -f2 | sort -n |
+  awk '{a[NR] = $1} END {print NR, NR % 2 ? a[(NR+1)/2] : (a[NR/2] + a[NR/2+1]) / 2}'
+```
+
+A run with no `vet=` in it took the fast path. Which of the others changed only docs was read from the files of each pull request or commit.
+
+This measures the frozen cache. Run it in a clone. The first line of the times is today's code, the second has one more import, and the third has no cache:
+
+```sh
+export GOTOOLCHAIN=local T=$(mktemp -d)
+git worktree add -q --detach $T/old 8603f06
+git worktree add -q --detach $T/new ab346e4
+steps() { go run ./scripts/repocheck; go vet ./...; go test -count=1 -run XXX ./...; go build ./...; }
+(cd $T/old && export GOCACHE=$T/one && go vet ./... && go build ./... && go test -run XXX ./...) > /dev/null
+cp -r $T/one $T/two
+cd $T/new
+export GOCACHE=$T/one; time steps > /dev/null 2>&1
+printf 'package cli\n\nimport "net/http"\n\nvar _ = http.DefaultClient\n' > internal/cli/x.go
+export GOCACHE=$T/two; time steps > /dev/null 2>&1
+rm internal/cli/x.go
+export GOCACHE=$T/three; time steps > /dev/null 2>&1
 ```
 
 GitHub deletes logs after a while, so these are the other 43 runs as they were read. All were warm. Each line has the run's number and its job time in seconds:
@@ -174,4 +222,5 @@ GitHub deletes logs after a while, so these are the other 43 runs as they were r
 
 - Another machine size. GitHub sells faster ones.
 - Busy hours. All runs were on two days, by one person, so the queue was always short.
-- Leaving out cancelled runs hides nothing about speed, but no failed run was measured either.
+- Runs that failed. Only successful runs were counted. One run in this time was cancelled, and it was left out.
+- How much the frozen cache costs on GitHub's own machine. The figures above are from another machine.
