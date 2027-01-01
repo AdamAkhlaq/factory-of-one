@@ -22,4 +22,4 @@ Releases are versioned. The developer approves each one. A workflow creates the 
 
 ## State today
 
-**Planned.** There is no release, no tag and no release workflow. A release plan, `docs/releasing.md`, is due later in stage 0 as a proposal only. The first release is planned for the end of stage 1.
+**Planned.** There is no release, no tag and no release workflow. A release plan, [releasing.md](../releasing.md), is written as a proposal and waits for the developer's decision. The first release is planned for the end of stage 1.
