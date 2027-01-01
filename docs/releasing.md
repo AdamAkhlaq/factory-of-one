@@ -61,7 +61,7 @@ The publish job belongs to a GitHub environment called `release`. GitHub [holds 
 
 So the power to make a version has to be locked behind the approval:
 
-1. A tag ruleset says that [only a named app may make a tag](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-creations) that starts with `v`. Nobody else can, and that includes the developer and every other workflow.
+1. A tag ruleset says that [only a named app may make a tag](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-creations). Nobody else can, and that includes the developer and every other workflow. The rule covers **every** tag, not only those that start with `v`. Go also takes a tag such as `cmd/facto/v0.1.0` as a version, and prefers it. Review of this page proved that on a local copy.
 2. The app is a small, private GitHub App that the developer owns. It is installed on this repo only, and may only write contents.
 3. Its key is a secret of the `release` environment. GitHub [gives such a secret to a job only after the approval](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#environment-secrets).
 
@@ -128,7 +128,7 @@ Settings to change, if it is approved:
 
 - Make an environment called `release`, with the developer as the required reviewer and `main` as the only branch. Switch off the setting that lets administrators skip the rules. Leave "Prevent self-review" off. The developer starts the release too, so with it on nobody could approve.
 - Make the GitHub App, install it on this repo, and store its key in the `release` environment. Never put the key in a cloud session.
-- Add a ruleset for tags that start with `v`: no creations, updates or deletions. The app may bypass it, and nobody else.
+- Add a ruleset for all tags, whatever their name: no creations, updates or deletions. The app may bypass it, and nobody else.
 - Switch on immutable releases.
 
 ## To test first, when it is built
@@ -136,7 +136,7 @@ Settings to change, if it is approved:
 - Can a cloud session approve the waiting job, or start the workflow?
 - Does a draft really make no tag until it is published?
 - Does `facto version` say the same in a released binary and after `go install`?
-- Can the app make a tag, and is every other workflow refused?
+- Can the app make a tag, and is every other workflow refused? Try `cmd/facto/v0.0.1` as well as `v0.0.1`.
 - Can an app be allowed to bypass "no creations" alone? If a bypass covers the whole ruleset, use two rulesets, so that not even the app can move or delete a tag.
 
 Use a version such as `v0.0.1` for the rehearsal, and expect it to stay public for good.
