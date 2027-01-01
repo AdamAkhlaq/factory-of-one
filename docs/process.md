@@ -127,6 +127,26 @@ Head commit: <head sha>
 
 In round two it adds one line: `Round: 2. Your round-one comment: <url>`.
 
+### Code from someone else
+
+**A session never runs code from a pull request that someone else opened.** `make check` runs the tests in the pull request, and in a session those tests can use the developer's access to GitHub. [Spike 4](spikes/04-separate-session.md) showed it.
+
+Before the coordinator starts a reviewer, it checks where the pull request comes from. The command does not print the description:
+
+```sh
+gh api repos/{owner}/{repo}/pulls/<pr> --jq '[.head.repo.full_name, .user.login]'
+```
+
+The first value must be this repo and the second the developer's account. Anything else, an empty value included, counts as someone else's. So does Dependabot, because an update brings in code that others wrote.
+
+For such a pull request:
+
+- Nobody runs anything from it in a session: no `make check`, no tests, no scripts and no build. Reading the change is fine.
+- The result of CI takes the place of running the checks. CI runs on GitHub's machine, with a token that can only read.
+- The reviewers say in their comment that they ran nothing.
+
+**Nothing enforces this.** It is an instruction, and an agent can forget it. It also does nothing about our own pull requests: a test in one of those still runs with the developer's access.
+
 ### The review comment
 
 Each reviewer posts exactly one comment per round on the pull request, in this format.
@@ -270,4 +290,5 @@ The ruleset requires zero approvals on purpose. Every agent acts through the dev
 | A reviewer reads only the issue body and the spec comments posted by the repo owner's account | Narrows "the spec" in section 13, rule 1. Anyone can comment on a public issue |
 | In round two the start message has one more line, with the round and the reviewer's own round-one comment | Section 3 says the message holds only four values |
 | Planted bugs for measuring reviewers are planned for a later stage | Section 13, rule 7, is not applied yet |
+| A session never runs code from a pull request that someone else opened, Dependabot included. The reviewers read it and use the result of CI | Adds to section 13. A test in a pull request can use the developer's access |
 | Every agent runs on Opus 5.6, by the developer's instruction on 1 January 2027. See [decision 23](decisions/0023-every-agent-runs-on-opus.md) | Changes section 4, which names Fable 5.2 |
