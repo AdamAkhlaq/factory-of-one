@@ -198,6 +198,16 @@ Every pull request description ends with a run record as a JSON block, so it can
 
 What is known about the numbers today: the session reports minutes and tokens for each subagent, and a cost estimate for the whole session. A subagent can confirm its model but not its effort level, so `effort_used` is usually `"unknown"`.
 
+The run records feed [the build metrics](metrics.md). To collect them, run this from the repo root:
+
+```sh
+go run ./scripts/build-metrics
+```
+
+- **When:** at the end of every stage, as part of the pull request with the stage report. Once low-risk pull requests merge by themselves, every week, as a docs-only pull request.
+- **Names it reads inside a group:** `risk.level`, `review.rounds`, `review.needs_human`, `review.reviewer_a.round_1` and so on for each reviewer and round, with `blockers`, `minor` and `blockers_caused_by_issue_gap`, `review.blockers_found_by_one_reviewer_only`, `ci.first_push_passed`, `cost.pr_usd`, and for each agent `role`, `used`, `minutes` and `tokens`, with `input`, `output`, `cache_read` and `cache_write`. A value under another name counts as unknown.
+- **Never edit the page or its data by hand.** `make check` fails when they do not match. To change only how the page looks, change the program and run it with `-render`, which rebuilds the page without asking GitHub.
+
 ## Intent and yap
 
 The developer often starts a request by talking it through. The `yap` skill turns those rough words into a clear prompt. It reads the code, asks up to four questions, then shows the prompt and its assumptions for approval.

@@ -56,6 +56,7 @@ flowchart TD
         cli[internal/cli:<br/>the 'version' command]
         check[scripts/check:<br/>the steps of make check]
         repocheck[scripts/repocheck:<br/>rules for every pull request]
+        metrics[scripts/build-metrics:<br/>builds the metrics page]
         agents[.claude/agents:<br/>test writer, builder, two reviewers]
         yap[.claude/skills/yap:<br/>turns rough words into a prompt]
         ci[.github/workflows/ci.yml:<br/>one job that runs make check]
@@ -255,7 +256,7 @@ flowchart TD
 
 What the numbers look like so far:
 
-- On 31 December 2026 the CI job took 16 to 22 seconds on pull requests, against a budget of 30. The run record of each pull request holds its own figure.
+- The budget for the CI job is a median of 30 seconds. The [build metrics](metrics.md) hold the time for each pull request.
 - The ruleset requires the `check` status from GitHub Actions and zero approvals. [process.md](process.md#repo-settings) says why.
 
 ## 7. Run record
@@ -335,7 +336,7 @@ erDiagram
     }
 ```
 
-[process.md](process.md#run-record) fixes the top-level fields. The names inside each group are the ones the records have used so far, and no file fixes them yet.
+[process.md](process.md#run-record) fixes the top-level fields. The names inside each group are the ones the records have used so far. The same page lists the names that the build metrics read. No file fixes the others yet.
 
 ## Planned: a project that uses the factory
 

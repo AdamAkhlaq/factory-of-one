@@ -21,6 +21,7 @@ What changed in each version. The format follows [Keep a Changelog](https://keep
 - `docs/decisions/`: a record for each of the 18 decisions in the brief and for five made since, each with its state today. A sixth, on release tools, is a proposal.
 - `docs/releasing.md`: a proposal for how versions are cut. Nothing in it is built.
 - `docs/roadmap.md` and `docs/README.md`: what is done and what is next, and an index of the docs.
+- `scripts/build-metrics`, a program that collects numbers about how this repo is built, and `docs/metrics.md`, the page it builds from them.
 - `docs/spikes/`: the write-ups for spike 1, on whether a cloud session can mark a commit as passed, spike 2, on whether subagents run on the model and effort asked for, spike 3, on what usage data a session can give, spike 4, on whether a separate session can do the review, spike 5, on how fast CI is, and spike 6, a proposal for how low-risk pull requests could merge without the developer.
 
 ### Changed

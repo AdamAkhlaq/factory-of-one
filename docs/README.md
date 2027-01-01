@@ -10,6 +10,7 @@ This page says where everything is. The docs describe what exists today, and any
 | [architecture.md](architecture.md) | How does the system work? Seven diagrams, with planned parts marked |
 | [process.md](process.md) | How is this repo built? The flow, roles, review, risk rules and repo settings |
 | [roadmap.md](roadmap.md) | Which stage are we in, what is done and what is next? |
+| [metrics.md](metrics.md) | How is the build going, in numbers? A program builds it from [metrics/data.jsonl](metrics/data.jsonl) |
 | [releasing.md](releasing.md) | How will a version be cut, and what does it promise? A proposal: nothing in it is built |
 | [decisions/](decisions/README.md) | Why was each big choice made, and is it in force today? One record per decision |
 | [spikes/](spikes/README.md) | What did each experiment prove? One write-up per spike |
@@ -28,5 +29,4 @@ These are in the plan for stage 0 and do not exist yet.
 
 | Page | Will answer |
 | --- | --- |
-| `metrics.md`, with its data in `metrics/` | How is the build going? |
 | `reports/` | What happened in each stage? |
