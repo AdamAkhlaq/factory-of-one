@@ -107,7 +107,7 @@ The ten runs just before these 53 spent between 3.5 and 6.3 seconds on the tests
 
 What to do, in this order:
 
-1. Refresh the cache, as described above. Do this one early: it is cheap, and it gets worse with every change.
+1. **Done since:** refresh the cache, as described above. Do this one early: it is cheap, and it gets worse with every change.
 2. Watch the median. The build metrics will show it for every pull request.
 3. When warm runs pass 25 seconds, look at the slowest tests first.
 4. Then run the steps side by side. They run one after another today.
