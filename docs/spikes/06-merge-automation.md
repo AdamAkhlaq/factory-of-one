@@ -148,7 +148,7 @@ If that turns out to be hard to get right, the simple rule is the safe one: a ne
 | **The builder fakes both reviews** | **Nothing stops the merge itself.** Only low-risk paths can be reached |
 | **A harmful change stays inside the low-risk paths** | **Only the reviewers.** `cmd/**` and `internal/**` are low risk and hold the product's code |
 | **A test in the pull request acts as the developer** while a reviewer runs `make check` ([spike 4](04-separate-session.md) saw this) | **Nothing.** It could post both reviews itself. This is true of reviews today as well |
-| A new `docs/CLAUDE.md` tells the reviewers what to think | Nothing today, because `docs/**` is low risk. Every file that can give an agent instructions should become a protected path first |
+| A new `docs/CLAUDE.md` tells the reviewers what to think | `make check` refuses such a file, and it is a protected path in every folder |
 | A bug in the workflow merges too much | The off switch, and a revert. It should run for a week in a mode that only says what it would have done |
 | GitHub's API fails or an answer is missing | No merge. Unknown counts as no |
 
@@ -161,10 +161,10 @@ The four rows in bold are the real price of this automation.
 3. **Is `cmd/**` and `internal/**` as low risk still right** once nobody looks before the merge? Suggestion: start with `.md` files only, in `docs/**`, and `README.md` and `CHANGELOG.md`. A Go file in `docs/` would still be run by `make check`. Widen it after a month.
 4. **Is a week of only reporting enough** before it may merge?
 
-Two rules have to change before any of this is built. Both are high-risk changes of their own:
+Two rules had to change before any of this is built. One is done, and the other is a high-risk change of its own:
 
-- Every `CLAUDE.md`, `CLAUDE.local.md` and `.claude` folder becomes a protected path, wherever it is. Only the ones at the top of the repo are today.
-- The gate 2 comment becomes part of the process, in a fixed form.
+- **Done:** every `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` and `.claude` folder is a protected path, wherever it is. See [the risk rules](../process.md#risk-rules).
+- **Still to do:** the gate 2 comment becomes part of the process, in a fixed form.
 
 Settings to change, if it is approved: add the variable `FACTO_AUTOMERGE` with the value `off`, and set it to `on` at the end of the trial. The ruleset stays as it is.
 

@@ -77,7 +77,7 @@ What follows from that:
 - **Only start for pull requests from the developer's account.** The `Author` filter does this. Without it, a stranger could open a pull request and run commands as the developer.
 - **Give the session nothing it does not need.** No connectors and no secrets. Limited network access helps less than it seems: [GitHub stays reachable whatever the setting](https://code.claude.com/docs/en/cloud-environments). (Docs.) So the session could push a branch, and nothing but its instructions stops it from merging a pull request whose checks pass.
 - **Do not use it as a gate.** An agent that wants a pass could change what the reviewer reads, in the same pull request.
-- **Protected paths help only in part.** The main `CLAUDE.md` and `.claude/` are protected, so changing them is high risk and the developer sees it. But a new `docs/CLAUDE.md` or a new test is on a low-risk path.
+- **Protected paths help only in part.** The main `CLAUDE.md` and `.claude/` are protected, so changing them is high risk and the developer sees it. But a new `docs/CLAUDE.md` or a new test is on a low-risk path. (Since this was written, the first has been closed: see [the risk rules](../process.md#risk-rules).)
 
 Starting the session from `main` instead, for example through the task's own web address (the API trigger), would close the second way in but not the first. Something has to call that address, and its key has to live somewhere, so it belongs in the merge design and not here.
 

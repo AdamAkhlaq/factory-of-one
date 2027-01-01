@@ -27,6 +27,7 @@ What changed in each version. The format follows [Keep a Changelog](https://keep
 
 ### Changed
 
+- Files that give agents instructions, such as `CLAUDE.md` and `AGENTS.md`, are protected paths in every folder. `make check` refuses them anywhere but the top-level `CLAUDE.md` and `.claude`.
 - Every agent that works on this repo runs on Opus 5.6 at `high` effort. It was Fable 5.2. See `docs/decisions/0023-every-agent-runs-on-opus.md`.
 
 ### Removed
