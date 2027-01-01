@@ -14,12 +14,14 @@ The brief set one model and one effort level for every agent that builds this re
 
 The coordinator, the builder, the test writer and both reviewers run on `claude-opus-5-6` at `high` effort. The rest of the policy stays: nobody switches to another model or a lower effort to save usage.
 
+This covers the agents that build this repo. Section 14 of the brief also names Fable 5.2, in the draft `facto.yaml`. That is not decided here. It is settled when that file is built.
+
 ## Consequences
 
 - Figures from before and after the change come from two models. Cost, time and review findings should not be compared as if nothing had changed.
 - The design says that a model changes only when a test shows that the change helps. No test was run here. This was the developer's choice.
-- The running session switched at once, before the files said so. Its work on pull requests 29 and 32 was done on Opus 5.6.
+- The running session switched at once, before the files said so. The switch came in the middle of pull request 29: its first two commits were made on Fable 5.2 and its last two on Opus 5.6.
 
 ## State today
 
-**In force.** The four agent files name the model and the effort, and a test holds them. A running session does not load those files, so a subagent started without one is given the alias `opus` and `high` effort by hand. Each run record names the model that was used.
+**In force.** The four agent files name the model and the effort, and a test holds them. A running session does not load those files, so a subagent started without one is given the alias `opus` and `high` effort by hand. Each run record says which model was used, or "unknown".
