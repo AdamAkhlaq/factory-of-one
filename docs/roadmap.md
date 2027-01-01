@@ -52,7 +52,7 @@ Each spike is a small experiment with a written result. They come from section 1
 
 ## What is next
 
-The spikes that are left, the build metrics and the proposal on merging. Then the stage 0 report. After that the developer decides whether stage 0 is done.
+The build metrics, then the stage 0 report. After that the developer decides whether stage 0 is done.
 
 ## Known gaps
 
