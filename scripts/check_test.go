@@ -183,6 +183,10 @@ func newRepo(t *testing.T, files map[string]string) *repo {
 		"PATH=" + os.Getenv("PATH"),
 		"HOME=" + t.TempDir(),
 		"GOCACHE=" + goCache(),
+		// Without these flags Go writes the directory and the commit into what
+		// it compiles. Both are new for every throwaway repository, so each
+		// one would add its own copy of the same code to the shared cache.
+		"GOFLAGS=-trimpath -buildvcs=false",
 		"GOPROXY=off", // any attempt to download fails at once
 		"GIT_CONFIG_GLOBAL=" + os.DevNull,
 		"GIT_CONFIG_SYSTEM=" + os.DevNull,

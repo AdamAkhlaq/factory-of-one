@@ -296,7 +296,7 @@ func jobSteps(t *testing.T) []yamlLines {
 	return loadWorkflow(t).under("jobs").under("check").under("steps").items()
 }
 
-// It only checks out the code, restores the cache and runs `make check`. The
+// It only checks out the code, restores and saves the cache, and runs `make check`. The
 // amendment allows one more step, to read the runner's Go version for the
 // cache key; TestWorkflowGoVersionStep looks at that one. The Go on the
 // runner is used as it is, and every action is pinned to a commit.

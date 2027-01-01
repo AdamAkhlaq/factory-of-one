@@ -109,19 +109,23 @@ docs_only() {
   done <<<"$files"
 }
 
+# -count=1 makes Go run every test again. Without it, Go may print a stored
+# pass for a test that reads something Go cannot see, such as a program that
+# the test builds itself. Compiled code is still reused.
+
 started=$(now)
 
 if docs_only; then
   # A test may read a docs file, so the tests run on every change.
   printf 'Docs-only change: skipping format, vet and build. The rules and the tests still run.\n'
   run_step rules go run ./scripts/repocheck
-  run_step tests go test ./...
+  run_step tests go test -count=1 ./...
   finish 0
 fi
 
 run_step rules go run ./scripts/repocheck
 run_step format check_format
 run_step vet go vet ./...
-run_step tests go test ./...
+run_step tests go test -count=1 ./...
 run_step build go build ./...
 finish 0

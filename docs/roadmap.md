@@ -34,6 +34,7 @@ The pieces come from section 1 of the brief. The rule checks are an extra piece,
 | Six spikes, one pull request each | Done | See below |
 | Build metrics: `scripts/build-metrics`, the first data, the metrics page | Done | See [the page](metrics.md) |
 | Stage 0 report | Done | See [the report](reports/stage-0.md) |
+| CI cache: refreshed on every merge | Done | [ci.yml](../.github/workflows/ci.yml) |
 | Proposal: merging low-risk pull requests without the developer | Written, waiting for the developer's decision | [Spike 6](spikes/06-merge-automation.md). Nothing is built |
 | Proposal: the release plan | Written, waiting for the developer's decision | [releasing.md](releasing.md). Nothing is built |
 
