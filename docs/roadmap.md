@@ -1,6 +1,6 @@
 # Roadmap
 
-The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and the first set of docs are in place. Four of six spikes are done. The build metrics, the two proposals and the stage report are still to do. No version has been released.
+The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and the first set of docs are in place. Four of six spikes are done. The release plan is written and waits for the developer's decision. The build metrics, the proposal on merging and the stage report are still to do. No version has been released.
 
 Each pull request that finishes a piece of a stage updates this page in the same pull request.
 
@@ -35,7 +35,7 @@ The pieces come from section 1 of the brief. The rule checks are an extra piece,
 | Build metrics: `scripts/build-metrics`, the first data, the metrics page | Not started | |
 | Stage 0 report | Not started | |
 | Proposal: merging low-risk pull requests without the developer | Not started | Documents only |
-| Proposal: the release plan | Not started | Documents only |
+| Proposal: the release plan | Written, waiting for the developer's decision | [releasing.md](releasing.md). Nothing is built |
 
 ### Spikes
 
@@ -52,7 +52,7 @@ Each spike is a small experiment with a written result. They come from section 1
 
 ## What is next
 
-The spikes, in the order above. Then the build metrics and the stage 0 report, then the two proposals. After that the developer decides whether stage 0 is done.
+The spikes that are left, the build metrics and the proposal on merging. Then the stage 0 report. After that the developer decides whether stage 0 is done.
 
 ## Known gaps
 
