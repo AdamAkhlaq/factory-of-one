@@ -1,6 +1,6 @@
 # Roadmap
 
-The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and the first set of docs are in place. Three of six spikes are done. The build metrics, the two proposals and the stage report are still to do. No version has been released.
+The factory is built in five stages. **Stage 0 is in progress:** the repo, its gates and the first set of docs are in place. Four of six spikes are done. The build metrics, the two proposals and the stage report are still to do. No version has been released.
 
 Each pull request that finishes a piece of a stage updates this page in the same pull request.
 
@@ -46,7 +46,7 @@ Each spike is a small experiment with a written result. They come from section 1
 | 1 | Can a cloud session mark a commit as passed? | Done: no. See the [write-up](spikes/01-commit-status.md) |
 | 2 | Do subagents really run on the model and effort asked for? | Done: yes for the model. See the [write-up](spikes/02-model-and-effort.md) |
 | 3 | What usage data can we get? | Done. See the [write-up](spikes/03-usage-data.md) |
-| 4 | Can a separate session do the review? | Not started |
+| 4 | Can a separate session do the review? | Done: yes, with limits. See the [write-up](spikes/04-separate-session.md) |
 | 5 | How fast is CI? | Not started |
 | 6 | How should low-risk pull requests merge without the developer? Design only | Not started |
 
