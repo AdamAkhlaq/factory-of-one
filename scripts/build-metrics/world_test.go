@@ -319,6 +319,8 @@ func shapePulls() []pull {
 		func(rec object) { rec["cost"] = object{"tokens": shapeTokens, "cost_usd": shapeCost} },
 		func(rec object) { rec["cost"] = object{"tokens": shapeTokens, "total_usd": shapeCost} },
 		func(rec object) { rec["cost"] = object{"total_tokens": shapeTokens, "total_cost_usd": shapeCost} },
+		// The name that the real records use.
+		func(rec object) { rec["cost"] = object{"pr_usd": shapeCost} },
 		func(rec object) { // the cost and the tokens stand with the agent
 			rec["agents"].([]object)[0]["cost_usd"] = shapeCost
 			rec["cost"] = unknown
