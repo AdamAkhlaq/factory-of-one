@@ -4,7 +4,7 @@ A software factory for solo developers. AI agents plan, build, test and review. 
 
 ## Status
 
-Every piece of stage 0, which sets up the repo and proves the risky assumptions, is done. The developer now decides whether the stage is finished, from the [stage 0 report](docs/reports/stage-0.md). Nothing is released. [docs/roadmap.md](docs/roadmap.md) says what is done and what is next.
+Stage 0 sets up the repo and proves the risky assumptions. Its pull requests are merged, and a few pieces of the brief are not built. The [stage 0 report](docs/reports/stage-0.md) lists them, and the developer now decides whether the stage is finished. Nothing is released. [docs/roadmap.md](docs/roadmap.md) says what is done and what is next.
 
 What exists today:
 

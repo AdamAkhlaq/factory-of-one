@@ -1,6 +1,6 @@
 # Roadmap
 
-The factory is built in five stages. **Every piece of stage 0 is done,** and the [stage report](reports/stage-0.md) says what it showed. The developer decides whether the stage is finished. Two proposals wait for a decision as well. No version has been released.
+The factory is built in five stages. **The pieces of stage 0 listed below are done.** The [stage report](reports/stage-0.md) says what the stage showed and which parts of the brief are not built. The developer decides whether the stage is finished. Two proposals wait for a decision as well. No version has been released.
 
 Each pull request that finishes a piece of a stage updates this page in the same pull request.
 

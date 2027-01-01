@@ -74,7 +74,7 @@ All but the last three come from [the metrics page](../metrics.md), which has th
 
 **Fixes bring new faults.** Five blockers came in round two, in [#11](https://github.com/AdamAkhlaq/factory-of-one/pull/11), [#19](https://github.com/AdamAkhlaq/factory-of-one/pull/19), [#43](https://github.com/AdamAkhlaq/factory-of-one/pull/43), and all five were about the fixes from round one. Yet nobody looks at fixes made after the last review. Six pull requests were merged with such a fix: [#11](https://github.com/AdamAkhlaq/factory-of-one/pull/11), [#14](https://github.com/AdamAkhlaq/factory-of-one/pull/14), [#19](https://github.com/AdamAkhlaq/factory-of-one/pull/19), [#23](https://github.com/AdamAkhlaq/factory-of-one/pull/23), [#29](https://github.com/AdamAkhlaq/factory-of-one/pull/29), [#43](https://github.com/AdamAkhlaq/factory-of-one/pull/43).
 
-**Code in a pull request runs with the developer's account.** In [spike 4](../spikes/04-separate-session.md), a reviewer ran a test from a pull request. The test asked GitHub who it was, and the answer was an administrator of this repo. The session's proxy blocks some actions, but not comments, labels or pushes.
+**Code in a pull request runs with the developer's account.** In [spike 4](../spikes/04-separate-session.md), a reviewer wrote a test in their own copy, as a pull request could, and ran the checks. The test asked GitHub who it was, and the answer was an administrator of this repo. The session's proxy blocks some actions, but not comments, labels or pushes.
 
 **The reviewed commit is often not the merged one.** It differed for 11 of the 17: the six above, and five where `main` had moved on first (16, 36, 44, 45 and 47).
 
@@ -88,7 +88,7 @@ The most important first. Each one is for the developer to decide, and would be 
 | --- | --- | --- | --- |
 | 1 | **Decide how far to trust an agent.** Before stage 3, give the merge step or the checker an identity that agents cannot use | The gates stop mistakes and drift. They do not stop an agent that sets out to get around them | A second account or a GitHub App, a stored key and new settings. Until then, the risk is accepted |
 | 2 | **Change the gate for private projects.** For stage 1, the checking session posts a comment in a fixed form, and the merge step asks for it | Spike 1 showed that the planned gate cannot be built | Little work. But any session can post that comment, the builder's too, and GitHub would not block a merge by hand |
-| 3 | **Never run a stranger's code in a session.** No `make check` there on a pull request from a fork | It would run as the developer | One line in the process. For our own pull requests the danger stays |
+| 3 | **Never run a stranger's code in a session.** No `make check` there on a pull request from a fork | It would run as the developer | One line in the process, which is a high-risk change. Nothing would enforce it, and for our own pull requests the danger stays |
 | 4 | **Protect every file that can instruct an agent,** in any folder: `CLAUDE.md`, `CLAUDE.local.md` and `.claude` | A new `docs/CLAUDE.md` is low risk today | One small high-risk change to the risk rules |
 | 5 | **Give fixes made after the last review a rule.** For example, a change to code, tests or rules gets one more look at that change only | Six of 17 were merged with a fix that nobody reviewed | One more short review on some pull requests. It bends the limit of two rounds |
 | 6 | **Refresh the CI cache** on every merge to `main` | One new import can make a run almost as slow as having no cache, which costs about 8 seconds | One small high-risk change to the workflow |
@@ -99,7 +99,9 @@ Suggested before stage 1 starts: 3, 4 and 6, which are small. Change 2 belongs i
 
 ## Is stage 0 done?
 
-Section 1 of the brief says when it is:
+The brief has two tests. **The one in section 1 is met. The one in section 20 is not fully met.**
+
+Section 1 asks for three things:
 
 | Condition | Met? |
 | --- | --- |
@@ -107,13 +109,17 @@ Section 1 of the brief says when it is:
 | Every spike has a written result | **Yes.** One failed, and it says so |
 | CI meets the budget, or the report says why not | **Yes.** The median is 21 seconds against a limit of 30. The stretch goal is met too: the 95th percentile is 28. A linter would use some of the room that is left |
 
-So by the brief's own test it is. The four missing pieces under "What was built" are not part of that test. Small points that review left open are in the [backlog](https://github.com/AdamAkhlaq/factory-of-one/issues?q=is%3Aissue+label%3Abacklog).
+Section 20 is wider. It asks for the spikes, both proposals, and the repo set up to sections 3 to 9 of the brief. The spikes and the proposals are there. The four missing pieces under "What was built" fall short of the rest. The developer has already agreed that planted bugs can wait. The linter, the nightly job and the script are open.
+
+The brief also says not to start a stage until the one before it meets its test. So the developer either accepts those three gaps or has them built first.
+
+Small points that review left open are in the [backlog](https://github.com/AdamAkhlaq/factory-of-one/issues?q=is%3Aissue+label%3Abacklog).
 
 ## What waits for the developer
 
 **To decide:**
 
-1. Is stage 0 done, or should the linter or the nightly job come first?
+1. Is stage 0 done as it stands, or should the linter, the nightly job or the script come first?
 2. Which of the eight changes above should be made, and which before stage 1?
 3. [The release plan](../releasing.md#what-the-developer-has-to-decide): approve it? It has four questions.
 4. [Merging without the developer](../spikes/06-merge-automation.md#what-the-developer-has-to-decide): approve it, and when? It has four questions.
