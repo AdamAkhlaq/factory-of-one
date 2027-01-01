@@ -6,7 +6,7 @@ Run on 31 December 2026, from a Claude Code cloud session. The question comes fr
 
 ## Why it matters
 
-The model policy says every agent runs on Fable 5.2 at `high` effort. Every run record so far says "unknown" for the model and effort a subagent really used, because nobody knew how to check.
+When this was run, the model policy said that every agent runs on Fable 5.2 at `high` effort. Every run record before this spike says "unknown" for the model and effort a subagent really used, because nobody knew how to check. The next day the developer changed the model to Opus 5.6, so all the subagent evidence here comes from before that change.
 
 ## Where the proof comes from
 
@@ -51,9 +51,27 @@ A probe's own statement is not proof, and the table shows why: both named their 
 
 ### Every subagent so far
 
-The same command was run over every subagent transcript the session still held: 38 subagents, which were 4 test writers and 34 reviewers. Together they hold 1,382 reply lines. Two of the reviewers were stopped early, and their lines are counted too.
+On 31 December the same command was run over every other subagent transcript the session still held: 38 subagents, which were 4 test writers and 34 reviewers. Together they hold 1,382 reply lines. Two of the reviewers were stopped early, and their lines are counted too.
 
 Every one of those lines shows `claude-fable-5-2` asked for, `claude-fable-5-2` answering, and `high` effort sent. No reply came from another model.
+
+### When the model changes part of the way through
+
+The main session has a transcript too. On 1 January 2027 the developer switched its model, which gave a test that was not planned. This reads the main transcript in order, and counts each run of equal lines:
+
+```sh
+jq -r 'select(.message.role == "assistant" and .message.model)
+  | [.requestedModel, .message.model, .effort] | @tsv' MAIN_TRANSCRIPT | uniq -c
+```
+
+```text
+    387 claude-fable-5-2	claude-fable-5-2	high
+      1 	<synthetic>	
+    163 claude-fable-5-2	claude-fable-5-2	high
+     10 claude-opus-5-6	claude-opus-5-6	high
+```
+
+The change shows at the first reply after the switch. The line marked `<synthetic>` has no requested model and no effort, so it does not look like a reply from a model.
 
 ## What it means
 
@@ -61,13 +79,13 @@ Every one of those lines shows `claude-fable-5-2` asked for, `claude-fable-5-2` 
 - **The effort can be recorded as sent, not as applied.** That is weaker, and the run record should say which one it holds.
 - **Asking an agent what it is proves nothing.** It is right about its model and does not know its effort.
 - **The aliases map as expected today.** `fable` gave `claude-fable-5-2`, and `haiku` gave `claude-haiku-5-5`.
-- **A fallback to another model would show.** The model is recorded for each reply, so a change part of the way through a run would be visible. None was seen.
+- **A change of model part of the way through a run shows.** The model is recorded for each reply, and the switch in the main session was visible at once. No subagent changed model. A fallback that nobody asked for should show in the same way, but none happened, so that was not seen.
 
 ## What should change
 
 1. The coordinator reads the model and the effort from each subagent's transcript before it writes the run record.
 2. The run record gains a way to say "effort sent" apart from "effort used". That is a change to the record's format, so it belongs with the build-metrics work.
-3. Past run records stay as they are. This write-up is the proof for the subagents they list.
+3. Past run records stay as they are. This write-up covers only the transcripts the session still held, so it does not prove the model for every subagent they list.
 
 ## Limits
 
