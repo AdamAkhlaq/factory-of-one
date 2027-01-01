@@ -57,6 +57,9 @@ jobs:
         # variables. They are text that anyone can write, so they are never
         # placed inside a run line. On a push to main they are empty.
         env:
+          # The tests build throwaway repos with this flag. Using it everywhere
+          # means that Go compiles its standard library once and not twice.
+          GOFLAGS: -trimpath
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
