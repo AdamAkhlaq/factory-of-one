@@ -30,6 +30,7 @@ const (
 	ruleTodo        = "todo"
 	ruleBinary      = "binary"
 	ruleTopLevel    = "top-level"
+	ruleAgentFiles  = "agent-files"
 	ruleSessionLink = "session-link"
 	ruleTitle       = "title"
 	ruleBranch      = "branch"
@@ -165,6 +166,12 @@ func checkFiles(rep *report, root string, files []string) {
 			rep.fail(ruleTopLevel, top, "not on the list of top-level names in scripts/repocheck")
 		}
 
+		// This looks at the path alone, and comes before the file is read. So
+		// it also sees links, binary files and files deleted from the disk.
+		if instructsAgents(file) {
+			rep.fail(ruleAgentFiles, file, "agents take instructions from this file; they are allowed only in the top-level CLAUDE.md and .claude, where the developer sees every change")
+		}
+
 		// filepath.FromSlash turns git's "/" into the separator of the
 		// system the program runs on.
 		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(file)))
@@ -183,6 +190,32 @@ func checkFiles(rep *report, root string, files []string) {
 
 		checkText(rep, root, file, data)
 	}
+}
+
+// instructsAgents reports whether Claude Code would read a file as
+// instructions, anywhere but in the two places this repo keeps them: the
+// top-level CLAUDE.md and the top-level .claude folder.
+//
+// strings.EqualFold compares without regard to letter case, because some
+// systems treat claude.md and CLAUDE.md as one file. The two allowed places
+// are compared exactly.
+func instructsAgents(file string) bool {
+	if file == "CLAUDE.md" || strings.HasPrefix(file, ".claude/") {
+		return false
+	}
+	for _, name := range []string{"CLAUDE.md", "CLAUDE.local.md", "AGENTS.md"} {
+		if strings.EqualFold(path.Base(file), name) {
+			return true
+		}
+	}
+	// A whole part of the path has to match, so .claude-notes is fine. The
+	// last part counts too: git stores a link to a folder as a file.
+	for _, part := range strings.Split(file, "/") {
+		if strings.EqualFold(part, ".claude") {
+			return true
+		}
+	}
+	return false
 }
 
 // isBinary reports whether the start of a file holds a zero byte. Text files

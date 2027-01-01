@@ -68,6 +68,7 @@ Issue 7 was opened before this page existed, and its plan comment starts with ot
 | `todo` | a line outside Markdown has the to-do word and no issue number |
 | `binary` | a tracked file is not text, unless it is under a `testdata` directory |
 | `top-level` | a top-level name is not on the list in `scripts/repocheck` |
+| `agent-files` | a file that gives agents instructions is anywhere but the top-level `CLAUDE.md` or the top-level `.claude` folder: a `CLAUDE.md`, a `CLAUDE.local.md`, an `AGENTS.md`, or anything in a `.claude` folder. Upper and lower case count as the same |
 | `session-link` | a tracked file holds a link to a Claude session |
 
 The first three need facts about the pull request. CI passes them in, and it runs again when a title or description is edited. Locally, `title` and `issue-link` are skipped, and the output says so. A pull request opened by Dependabot is exempt from `branch` and `issue-link`, judged by who opened it.
@@ -155,12 +156,14 @@ The commands run and what was compared.
 
 A change is **high risk** if any of these is true. Otherwise it is low risk.
 
-- It touches a protected path: `.github/**`, `.claude/**`, `CLAUDE.md`, `templates/**`, `Makefile`, `scripts/**`, `go.mod`, `go.sum`, `facto.yaml`, `internal/risk/**`, `internal/gate/**`, `docs/kickoff.md`, `docs/process.md`, `docs/releasing.md`, `LICENSE`, `SECURITY.md`, `CODEOWNERS`.
+- It touches a protected path: `.github/**`, `.claude/**`, `CLAUDE.md`, `**/CLAUDE.md`, `**/CLAUDE.local.md`, `**/AGENTS.md`, `**/.claude/**`, `templates/**`, `Makefile`, `scripts/**`, `go.mod`, `go.sum`, `facto.yaml`, `internal/risk/**`, `internal/gate/**`, `docs/kickoff.md`, `docs/process.md`, `docs/releasing.md`, `LICENSE`, `SECURITY.md`, `CODEOWNERS`.
 - It touches any file outside the low-risk paths: `cmd/**`, `internal/**`, `docs/**`, `testdata/**`, `README.md`, `CHANGELOG.md`.
 - It changes or removes an existing test. Adding tests is fine.
 - It adds or changes a dependency.
 - It prepares a release.
 - A reviewer or the coordinator raises it.
+
+`**/` means in any folder. For the files that give agents instructions, upper and lower case count as the same. Claude Code [can load them from any folder](https://code.claude.com/docs/en/memory), `AGENTS.md` only in some cases, so a low-risk change must not be able to add one. The `agent-files` rule in `make check` refuses them as well.
 
 Size does not make a change high risk. Both size rules in the brief were removed (see [Differences from the brief](#differences-from-the-brief)).
 
@@ -270,4 +273,5 @@ The ruleset requires zero approvals on purpose. Every agent acts through the dev
 | A reviewer reads only the issue body and the spec comments posted by the repo owner's account | Narrows "the spec" in section 13, rule 1. Anyone can comment on a public issue |
 | In round two the start message has one more line, with the round and the reviewer's own round-one comment | Section 3 says the message holds only four values |
 | Planted bugs for measuring reviewers are planned for a later stage | Section 13, rule 7, is not applied yet |
+| Files that give agents instructions are protected in every folder, and `make check` refuses them outside the top level | Adds to the protected paths in section 3, which cover only the top level |
 | Every agent runs on Opus 5.6, by the developer's instruction on 1 January 2027. See [decision 23](decisions/0023-every-agent-runs-on-opus.md) | Changes section 4, which names Fable 5.2 |

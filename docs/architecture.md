@@ -231,7 +231,7 @@ flowchart TD
     push --> ci
 
     subgraph ci[CI: one job named check, running make check]
-        rules[rules: title, branch, issue link,<br/>links, to-do notes, binaries,<br/>top-level files, session links]
+        rules[rules: title, branch, issue link,<br/>links, to-do notes, binaries,<br/>top-level files, files that instruct agents, session links]
         format[format]
         vet[vet]
         tests[tests]
