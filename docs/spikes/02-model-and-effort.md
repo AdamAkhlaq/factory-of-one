@@ -20,7 +20,7 @@ The session keeps a transcript for each subagent it starts. It is a file on the 
 
 So `message.model` is what ran. `effort` is what was sent.
 
-Only these fields were read. The content of the transcripts was not.
+Two more fields are covered under "Limits". Only fields like these were read. The content of the transcripts was not.
 
 ## What was run
 
@@ -71,7 +71,7 @@ jq -r 'select(.message.role == "assistant" and .message.model)
      10 claude-opus-5-6	claude-opus-5-6	high
 ```
 
-The change shows at the first reply after the switch. The line marked `<synthetic>` has no requested model and no effort, so it does not look like a reply from a model.
+The change shows at the first reply after the switch. The line marked `<synthetic>` is not a reply from a model: the same line is flagged as an API error and has no output tokens.
 
 ## What it means
 
@@ -85,12 +85,24 @@ The change shows at the first reply after the switch. The line marked `<syntheti
 
 1. The coordinator reads the model and the effort from each subagent's transcript before it writes the run record.
 2. The run record gains a way to say "effort sent" apart from "effort used". That is a change to the record's format, so it belongs with the build-metrics work.
-3. Past run records stay as they are. This write-up covers only the transcripts the session still held, so it does not prove the model for every subagent they list.
+3. [process.md](../process.md) says that a subagent can confirm its own model. It should name the transcript as the source instead. That page is a protected path, so the change needs its own pull request.
+4. Past run records stay as they are. This write-up covers only the transcripts the session still held, so it does not prove the model for every subagent they list.
 
 ## Limits
 
-- **The transcript is not a documented interface.** The path and the field names were found by looking, and either could change.
+- **The transcript's format can change.** The Claude Code docs give its location, and say that ["the entry format is internal to Claude Code and changes between versions"](https://code.claude.com/docs/en/sessions). The field names here were found by looking, in version 2.1.358.
 - **The proof does not outlive the session.** The transcripts are on the session's machine and go away with it. Anything worth keeping has to be copied into the run record at the time.
 - **Agents started from an agent file were not tested.** The agent files in this repo do not load in a session that was already running, so every subagent here was started with the model and effort in the start call.
 - **Whether a low effort changes how a model works was not measured.** The probes' task was too small to show it.
-- **One field is unexplained.** Each line also holds `advisorModel`. It was `claude-fable-5-2` for probe 1 and `claude-opus-5-6` for probe 2. No reply came from that model, and nothing here shows what the field does.
+- **Nothing outside the transcript checks it.** That `message.model` comes from the reply is worked out from where it sits in the line, beside the reply's id and token counts. It is not documented.
+- **Two more fields were seen.** `perTurnEffort` agrees with `effort` on every reply from a subagent, and is also the session's own record. `advisorModel` is unexplained. For probe 2 it named a model, `claude-opus-5-6`, that gave none of the probe's replies.
+
+  ```sh
+  jq -r 'select(.message.role == "assistant" and .message.model)
+    | [.message.model, .effort, .perTurnEffort, .advisorModel] | @tsv' TRANSCRIPT | sort | uniq -c
+  ```
+
+  ```text
+        3 claude-fable-5-2	high	high	claude-fable-5-2
+        4 claude-haiku-5-5	low	low	claude-opus-5-6
+  ```
