@@ -5,6 +5,7 @@ package main
 
 import (
 	"math"
+	"strings"
 	"testing"
 	"time"
 )
@@ -68,9 +69,11 @@ func TestNeedsHumanFromTheRecord(t *testing.T) {
 		{"needs_human", object{"review": object{"needs_human": true}}, ptr(true)},
 		{"reached_needs_human", object{"review": object{"reached_needs_human": true}}, ptr(true)},
 		{"neither", object{"review": object{"rounds": 2.0}}, ptr(false)},
+		{"the value is unknown", object{"review": object{"needs_human": "unknown"}}, nil},
+		{"the review is unknown", object{"review": "unknown"}, nil},
 		{"no record", nil, nil},
 	} {
-		got := needsHuman(pull{}, tc.rec, group(tc.rec, "review"))
+		got := needsHuman(pull{}, group(tc.rec, "review"))
 		if (got == nil) != (tc.want == nil) || got != nil && *got != *tc.want {
 			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
 		}
@@ -89,11 +92,15 @@ func TestTokens(t *testing.T) {
 		object{"role": "reviewer A: spec", "tokens": kinds},
 		object{"role": "reviewer B: risk", "tokens": 50000.0},
 	}
-	if got := tokens(agents, true); got != nil {
+	if got := overAgents(agents, true, tokens); got != nil {
 		t.Errorf("every agent: got %v, want nil", *got)
 	}
-	if got := tokens(agents, false); got == nil || *got != 54321 {
+	if got := overAgents(agents, false, tokens); got == nil || *got != 54321 {
 		t.Errorf("subagents: got %v, want 54321", got)
+	}
+	// A list without the coordinator is not every agent.
+	if got := overAgents(agents[2:], true, tokens); got != nil {
+		t.Errorf("no coordinator: got %v, want nil", *got)
 	}
 }
 
@@ -106,5 +113,46 @@ func TestStopsAddUpTheWait(t *testing.T) {
 	// A date without a time is not enough to know how long it took.
 	if n, minutes := stops([]any{full, object{"answered_at": "2027-01-01"}}); *n != 2 || minutes != nil {
 		t.Errorf("got %v stops and %v minutes, want 2 and nil", *n, minutes)
+	}
+}
+
+func TestIssueGap(t *testing.T) {
+	t.Parallel()
+	review := func(round object) object { return object{"reviewer_a": object{"round_1": round}} }
+	for _, tc := range []struct {
+		name string
+		in   object
+		want *float64
+	}{
+		{"the record says it", review(object{"blockers": 3.0, "blockers_caused_by_issue_gap": 2.0}), ptr(2.0)},
+		{"no blocker at all", review(object{"blockers": 0.0}), ptr(0.0)},
+		{"blockers, but no number", review(object{"blockers": 3.0}), nil},
+		{"no review", nil, nil},
+	} {
+		got := issueGap(tc.in)
+		if (got == nil) != (tc.want == nil) || got != nil && *got != *tc.want {
+			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
+// What the record holds for the questions about cost and yap reaches the page.
+func TestPageShowsIssueChangesGapsAndMinutes(t *testing.T) {
+	t.Parallel()
+	got := page([]line{{PR: 1, StartedFrom: ptr("yap"), IssueChanges: ptr(41.0), IssueGapBlockers: ptr(42.0), SubagentMinutes: ptr(43.5)}})
+	for _, want := range []string{"| 41 | 42 |", "| 43.5 minutes |"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the page does not hold %q", want)
+		}
+	}
+}
+
+// A title comes from a pull request and the page is public, so a title must
+// not be able to add a link or a picture, or to break its table.
+func TestEscape(t *testing.T) {
+	t.Parallel()
+	got := escape("![x](https://example.com) a \\| b <b>\r\n`c`")
+	if strings.ContainsAny(got, "[]|\\<`\r\n") {
+		t.Errorf("got %q, want no character that Markdown acts on", got)
 	}
 }

@@ -41,6 +41,9 @@ type line struct {
 	ReviewerAMinor    *float64 `json:"reviewer_a_minor"`
 	ReviewerBMinor    *float64 `json:"reviewer_b_minor"`
 	OneReviewerOnly   *float64 `json:"blockers_one_reviewer_only"`
+	IssueGapBlockers  *float64 `json:"blockers_from_issue_gap"` // Reviewer A, round one only
+
+	IssueChanges *float64 `json:"issue_changes_after_build_began"`
 
 	Stops         *float64 `json:"stops"`
 	WaitedMinutes *float64 `json:"waited_minutes"` // for the developer, over all stops
@@ -48,9 +51,10 @@ type line struct {
 	FirstPushPassed *bool    `json:"ci_first_push_passed"`
 	JobSeconds      *float64 `json:"ci_job_seconds"`
 
-	Tokens         *float64 `json:"tokens"`          // every agent
-	SubagentTokens *float64 `json:"subagent_tokens"` // every agent but the coordinator
-	CostUSD        *float64 `json:"cost_usd"`
+	Tokens          *float64 `json:"tokens"`           // every agent
+	SubagentTokens  *float64 `json:"subagent_tokens"`  // every agent but the coordinator
+	SubagentMinutes *float64 `json:"subagent_minutes"` // the same, added up
+	CostUSD         *float64 `json:"cost_usd"`
 }
 
 // object is a JSON object whose names are not known beforehand. The run
@@ -108,6 +112,8 @@ func newLine(p pull, rec object, issueOpened map[int]time.Time, jobSeconds *floa
 		ReviewerAMinor:    overRounds(review, "reviewer_a", "minor"),
 		ReviewerBMinor:    overRounds(review, "reviewer_b", "minor"),
 		OneReviewerOnly:   number(review["blockers_found_by_one_reviewer_only"]),
+		IssueGapBlockers:  issueGap(review),
+		IssueChanges:      number(rec["issue_changes_after_build_began"]),
 		FirstPushPassed:   boolean(ci["first_push_passed"]),
 		CostUSD:           number(group(rec, "cost")["pr_usd"]),
 	}
@@ -121,32 +127,56 @@ func newLine(p pull, rec object, issueOpened map[int]time.Time, jobSeconds *floa
 			l.IssueOpenedAt = &at
 		}
 	}
-	l.NeedsHuman = needsHuman(p, rec, review)
+	// Where nobody found a blocker, no blocker was found by only one.
+	if a, b := l.ReviewerABlockers, l.ReviewerBBlockers; l.OneReviewerOnly == nil && a != nil && b != nil && *a+*b == 0 {
+		l.OneReviewerOnly = a
+	}
+	l.NeedsHuman = needsHuman(p, review)
 	l.Stops, l.WaitedMinutes = stops(rec["stops"])
 	if p.Number >= firstTotal {
-		l.Tokens = tokens(rec["agents"], true)
-		l.SubagentTokens = tokens(rec["agents"], false)
+		l.Tokens = overAgents(rec["agents"], true, tokens)
+		l.SubagentTokens = overAgents(rec["agents"], false, tokens)
 	}
+	l.SubagentMinutes = overAgents(rec["agents"], false, func(agent object) *float64 { return number(agent["minutes"]) })
 	return l
 }
 
 // needsHuman says whether review ended with open blockers. The label says so,
-// but the two oldest cases are only in the record, under two names. Without a
-// label and without a record, nobody knows.
-func needsHuman(p pull, rec, review object) *bool {
+// but the two oldest cases are only in the record, under two names. A missing
+// label proves nothing by itself, so without a review in the record, or with
+// one that says "unknown", nobody knows.
+func needsHuman(p pull, review object) *bool {
 	yes, no := true, false
-	for _, name := range []string{"needs_human", "reached_needs_human"} {
-		if b := boolean(review[name]); b != nil && *b {
-			return &yes
-		}
-	}
-	switch {
-	case p.hasLabel("needs-human"):
+	if p.hasLabel("needs-human") {
 		return &yes
-	case rec == nil:
+	}
+	if review == nil {
 		return nil
 	}
+	for _, name := range []string{"needs_human", "reached_needs_human"} {
+		value, there := review[name]
+		if !there {
+			continue
+		}
+		if b := boolean(value); b == nil || *b {
+			return b
+		}
+	}
 	return &no
+}
+
+// issueGap returns how many of Reviewer A's blockers in round one were caused
+// by a gap in the issue. Only round one counts, because it is the only open
+// search. Some records leave the number out when there was no blocker at all.
+func issueGap(review object) *float64 {
+	first := group(group(review, "reviewer_a"), "round_1")
+	if n := number(first["blockers_caused_by_issue_gap"]); n != nil {
+		return n
+	}
+	if n := number(first["blockers"]); n != nil && *n == 0 {
+		return n
+	}
+	return nil
 }
 
 // overRounds adds up one number of one reviewer over every review round. The
@@ -191,33 +221,44 @@ func stops(value any) (count, minutes *float64) {
 	return &n, &sum
 }
 
-// tokens adds up what the agents used. One unknown figure makes the sum
-// unknown, because a part is not a total.
-func tokens(value any, withCoordinator bool) *float64 {
+// overAgents adds up one number over the agents of a pull request. The
+// argument read is a function: it picks the number out of one agent. One
+// unknown number makes the sum unknown, because a part is not a total. So
+// does a coordinator who should count but is not listed.
+func overAgents(value any, withCoordinator bool, read func(object) *float64) *float64 {
 	list, _ := value.([]any)
-	sum, counted := 0.0, false
+	sum, counted, coordinator := 0.0, false, false
 	for _, item := range list {
 		agent, _ := item.(object)
 		role, _ := agent["role"].(string)
 		if used := boolean(agent["used"]); used != nil && !*used {
 			continue // listed only to say that it did not run
 		}
-		if !withCoordinator && strings.HasPrefix(role, "coordinator") {
-			continue
+		if strings.HasPrefix(role, "coordinator") {
+			if !withCoordinator {
+				continue
+			}
+			coordinator = true
 		}
-		n := number(agent["tokens"])
-		if kinds, ok := agent["tokens"].(object); ok {
-			n = sumOf(kinds, "input", "output", "cache_read", "cache_write")
-		}
+		n := read(agent)
 		if n == nil {
 			return nil
 		}
 		sum, counted = sum+*n, true
 	}
-	if !counted {
+	if !counted || withCoordinator && !coordinator {
 		return nil
 	}
+	sum = math.Round(sum*10) / 10 // floating point turns 0.1 + 0.2 into 0.30000000000000004
 	return &sum
+}
+
+// tokens returns what one agent used: one number, or the sum of four kinds.
+func tokens(agent object) *float64 {
+	if kinds, ok := agent["tokens"].(object); ok {
+		return sumOf(kinds, "input", "output", "cache_read", "cache_write")
+	}
+	return number(agent["tokens"])
 }
 
 // sumOf adds up the named numbers of an object, or returns nil if one is not there.

@@ -68,6 +68,11 @@ func gh(path string, each func(*json.Decoder) error) error {
 		}
 		return fmt.Errorf("gh api %s: %w", path, err)
 	}
+	// An empty answer is not an empty list. Without this check it would look
+	// like a repo without pull requests, and the old data would be lost.
+	if len(bytes.TrimSpace(out)) == 0 {
+		return fmt.Errorf("gh api %s: the answer is empty", path)
+	}
 	dec := json.NewDecoder(bytes.NewReader(out))
 	for {
 		err := each(dec)
