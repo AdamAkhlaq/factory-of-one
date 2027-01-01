@@ -7,39 +7,39 @@ How the build of the factory is going, in numbers. Do not edit this page by hand
 - **"Rests on"** says how many of the pull requests the number is known for. An unknown value is never counted as zero.
 - These numbers are for watching and not for hitting. Only the CI time has a target.
 
-The newest merge in the data is [#41](https://github.com/AdamAkhlaq/factory-of-one/pull/41), on 1 January 2027.
+The newest merge in the data is [#47](https://github.com/AdamAkhlaq/factory-of-one/pull/47), on 1 January 2027.
 
 ## How fast does work move?
 
 | What | Value | Kind | Rests on |
 | --- | --- | --- | --- |
-| Pull requests merged | 13 | Exact | 13 of 13 |
-| Merged per week | unknown until the data covers a week | Exact | 0 of 13 |
-| From issue opened to merged, median | 1.5 hours | Exact | 13 of 13 |
-| From pull request opened to merged, median | 0.6 hours | Exact | 13 of 13 |
-| Waiting for the developer, in each pull request, median | 37.9 minutes | Estimated | 7 of 13 |
-| Changed lines, median | 244 | Exact | 13 of 13 |
+| Pull requests merged | 17 | Exact | 17 of 17 |
+| Merged per week | unknown until the data covers a week | Exact | 0 of 17 |
+| From issue opened to merged, median | 0.9 hours | Exact | 17 of 17 |
+| From pull request opened to merged, median | 0.6 hours | Exact | 17 of 17 |
+| Waiting for the developer, in each pull request, median | 37.9 minutes | Estimated | 7 of 17 |
+| Changed lines, median | 236 | Exact | 17 of 17 |
 
 ## How often is the first attempt right?
 
 | What | Value | Kind | Rests on |
 | --- | --- | --- | --- |
-| CI passed on the first push | 13 of 13 | Exact | 13 of 13 |
-| Built in one attempt | 3 of 13 | Exact | 13 of 13 |
-| Passed review in one round | 3 of 13 | Exact | 13 of 13 |
-| Build attempts, median | 2 | Exact | 13 of 13 |
-| Review rounds, median | 2 | Exact | 13 of 13 |
-| Blockers were still open after round two | 2 of 13 | Exact | 13 of 13 |
+| CI passed on the first push | 16 of 17 | Exact | 17 of 17 |
+| Built in one attempt | 3 of 17 | Exact | 17 of 17 |
+| Passed review in one round | 3 of 17 | Exact | 17 of 17 |
+| Build attempts, median | 2 | Exact | 17 of 17 |
+| Review rounds, median | 2 | Exact | 17 of 17 |
+| Blockers were still open after round two | 3 of 17 | Exact | 17 of 17 |
 
 ## Are the reviewers useful?
 
 | What | Value | Kind | Rests on |
 | --- | --- | --- | --- |
-| Blockers from Reviewer A, who checks the spec | 18 | Exact | 13 of 13 |
-| Blockers from Reviewer B, who checks the risk | 6 | Exact | 13 of 13 |
-| Blockers that only one of the two found | 17 | Exact | 13 of 13 |
-| Minor points from Reviewer A | 110 | Exact | 13 of 13 |
-| Minor points from Reviewer B | 96 | Exact | 13 of 13 |
+| Blockers from Reviewer A, who checks the spec | 26 | Exact | 17 of 17 |
+| Blockers from Reviewer B, who checks the risk | 11 | Exact | 17 of 17 |
+| Blockers that only one of the two found | 28 | Exact | 17 of 17 |
+| Minor points from Reviewer A | 151 | Exact | 17 of 17 |
+| Minor points from Reviewer B | 127 | Exact | 17 of 17 |
 
 A blocker that both reviewers raised counts once for each of them, and one that was raised in both rounds counts twice.
 
@@ -47,18 +47,18 @@ A blocker that both reviewers raised counts once for each of them, and one that 
 
 | What | Value | Kind | Rests on |
 | --- | --- | --- | --- |
-| High risk, so the plan needs approval | 5 of 13 | Exact | 13 of 13 |
-| Times the work stopped for the developer | 22 | Exact | 13 of 13 |
-| Stops in each pull request, median | 1 | Exact | 13 of 13 |
+| High risk, so the plan needs approval | 8 of 17 | Exact | 17 of 17 |
+| Times the work stopped for the developer | 30 | Exact | 17 of 17 |
+| Stops in each pull request, median | 1 | Exact | 17 of 17 |
 
 ## What does it cost?
 
 | What | Value | Kind | Rests on |
 | --- | --- | --- | --- |
-| Cost of each pull request, median | unknown | Estimated | 0 of 13 |
-| Tokens of each pull request, all agents, median | unknown | Estimated | 0 of 13 |
-| Tokens of each pull request, subagents only, median | 3,172,532 | Estimated | 5 of 13 |
-| Agent time of each pull request, subagents only, median | 12 minutes | Estimated | 11 of 13 |
+| Cost of each pull request, median | unknown | Estimated | 0 of 17 |
+| Tokens of each pull request, all agents, median | unknown | Estimated | 0 of 17 |
+| Tokens of each pull request, subagents only, median | 3,231,672 | Estimated | 9 of 17 |
+| Agent time of each pull request, subagents only, median | 12 minutes | Estimated | 15 of 17 |
 
 - Token figures from before pull request 25 are not totals, so they are not in the data and are never added up.
 - A session does not report the coordinator's own use for each pull request. Most tokens are text that is read again from a cache, which is cheap.
@@ -68,8 +68,8 @@ A blocker that both reviewers raised counts once for each of them, and one that 
 
 | What | Value | Kind | Rests on |
 | --- | --- | --- | --- |
-| Job time, p50 (the median) | 20 seconds | Exact | 13 of 13 |
-| Job time, p95 | 29 seconds | Exact | 13 of 13 |
+| Job time, p50 (the median) | 20 seconds | Exact | 17 of 17 |
+| Job time, p95 | 29 seconds | Exact | 17 of 17 |
 
 The target is a median of 30 seconds or less. This counts the last run before each merge.
 
@@ -79,7 +79,7 @@ Split by how the issue started. These are counts of a handful of issues, so they
 
 | Started from | Pull requests | Build attempts, median | Review rounds, median | Stops, median | Issue changes after the build began, median | Blockers caused by a gap in the issue, median |
 | --- | --- | --- | --- | --- | --- | --- |
-| brief | 12 | 2 | 2 | 1 | 0 | 0 |
+| brief | 16 | 2 | 2 | 1 | 0 | 0 |
 | plain request | 1 | 2 | 2 | 2 | 0 | 0 |
 | yap | 0 | unknown | unknown | unknown | unknown | unknown |
 
@@ -89,7 +89,7 @@ Every number is exact.
 
 | Stage | Pull requests | Build attempts, median | Review rounds, median | Stops, median | CI job time, median |
 | --- | --- | --- | --- | --- | --- |
-| 0 | 13 | 2 | 2 | 1 | 20 seconds |
+| 0 | 17 | 2 | 2 | 1 | 20 seconds |
 
 ## Every pull request
 
@@ -110,6 +110,10 @@ Every number is exact.
 | [#32](https://github.com/AdamAkhlaq/factory-of-one/pull/32) | docs: add the write-up for spike 3 | low | 2 | 2 | 2 and 0 | 1 | 16 |
 | [#36](https://github.com/AdamAkhlaq/factory-of-one/pull/36) | chore: run every agent on Opus 5.6 | high | 2 | 2 | 1 and 0 | 2 | 23 |
 | [#41](https://github.com/AdamAkhlaq/factory-of-one/pull/41) | docs: add the write-up for spike 4 | low | 2 | 2 | 0 and 1 | 1 | 20 |
+| [#43](https://github.com/AdamAkhlaq/factory-of-one/pull/43) | docs: propose how the factory is released | high | 3 | 2 | 1 and 3 | 3 | 21 |
+| [#44](https://github.com/AdamAkhlaq/factory-of-one/pull/44) | docs: add the write-up for spike 5 | low | 2 | 2 | 1 and 0 | 1 | 27 |
+| [#45](https://github.com/AdamAkhlaq/factory-of-one/pull/45) | docs: propose how low-risk pull requests merge | high | 2 | 2 | 3 and 1 | 2 | 21 |
+| [#47](https://github.com/AdamAkhlaq/factory-of-one/pull/47) | feat: add the build metrics | high | 2 | 2 | 3 and 1 | 2 | 13 |
 
 ## What is not here yet
 
