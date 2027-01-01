@@ -20,7 +20,7 @@ Every stage ends with a stage report. From stage 1, it also ends with a release.
 
 ## Stage 0
 
-The pieces come from section 1 of the brief. The rule checks are an extra piece, split out of the hygiene work.
+The pieces come from section 1 of the brief. The rule checks are an extra piece, split out of the hygiene work. So is the rule on someone else's code, which the stage report suggested.
 
 | Piece | State | Where |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ The pieces come from section 1 of the brief. The rule checks are an extra piece,
 | Six spikes, one pull request each | Done | See below |
 | Build metrics: `scripts/build-metrics`, the first data, the metrics page | Done | See [the page](metrics.md) |
 | Stage 0 report | Done | See [the report](reports/stage-0.md) |
+| Rule: never run someone else's code in a session | Done | [process.md](process.md#code-from-someone-else) |
 | Proposal: merging low-risk pull requests without the developer | Written, waiting for the developer's decision | [Spike 6](spikes/06-merge-automation.md). Nothing is built |
 | Proposal: the release plan | Written, waiting for the developer's decision | [releasing.md](releasing.md). Nothing is built |
 
@@ -52,7 +53,7 @@ Each spike is a small experiment with a written result. They come from section 1
 
 ## What is next
 
-The developer reads the [stage 0 report](reports/stage-0.md) and decides three things: whether stage 0 is done, which of the suggested changes to make, and what happens to the two proposals. Then stage 1 gets a plan.
+The developer reads the [stage 0 report](reports/stage-0.md) and decides three things: whether stage 0 is done, which of the other suggested changes to make, and what happens to the two proposals. Then stage 1 gets a plan.
 
 ## Known gaps
 
